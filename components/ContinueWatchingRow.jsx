@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, X, Bookmark, Play } from "lucide-react";
 import { posterUrl } from "@/lib/tmdb";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   getContinueWatching,
   removeContinueWatching,
@@ -11,6 +12,7 @@ import {
 export default function ContinueWatchingRow({ onSeeAll }) {
   const [items, setItems] = useState([]);
   const scrollRef = useRef(null);
+  const { user, isFavorite, toggleFavorite, openLogin } = useAuth();
 
   useEffect(() => {
     setItems(getContinueWatching());
@@ -21,6 +23,16 @@ export default function ContinueWatchingRow({ onSeeAll }) {
     e.stopPropagation();
     const updated = removeContinueWatching(id);
     setItems(updated);
+  };
+
+  const handleBookmarkClick = (e, item) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      if (openLogin) openLogin();
+    } else if (toggleFavorite) {
+      toggleFavorite(item);
+    }
   };
 
   const scroll = (direction) => {
@@ -80,6 +92,7 @@ export default function ContinueWatchingRow({ onSeeAll }) {
         {items.map((item, index) => {
           const title = item.title || "Untitled";
           const timeText = formatTimeAgo(item.watchedAt);
+          const isFav = user && isFavorite ? isFavorite(item.id) : false;
 
           return (
             <div
@@ -102,12 +115,19 @@ export default function ContinueWatchingRow({ onSeeAll }) {
                   </div>
                 </div>
 
-                {/* Top-Left Bookmark Icon */}
-                <div className="absolute top-2 left-2 z-20 pointer-events-none">
-                  <div className="flex h-6 w-6 items-center justify-center rounded bg-black/75 backdrop-blur-md text-yellow-400 border border-yellow-500/30 shadow">
-                    <Bookmark className="h-3.5 w-3.5 fill-yellow-400" />
-                  </div>
-                </div>
+                {/* Top-Left Bookmark Button (Active only when user logged in & favorited) */}
+                <button
+                  type="button"
+                  onClick={(e) => handleBookmarkClick(e, item)}
+                  title={isFav ? "Remove from Watchlist" : "Add to Watchlist"}
+                  className={`absolute top-2 left-2 z-30 flex h-6 w-6 items-center justify-center rounded transition-all shadow border cursor-pointer ${
+                    isFav
+                      ? "bg-yellow-500 text-black border-yellow-400 font-extrabold"
+                      : "bg-black/75 backdrop-blur-md text-slate-300 border-white/20 hover:text-yellow-400 hover:border-yellow-500/50"
+                  }`}
+                >
+                  <Bookmark className={`h-3.5 w-3.5 ${isFav ? "fill-black text-black" : ""}`} />
+                </button>
 
                 {/* Top-Right Red Close (✕) Remove Button */}
                 <button

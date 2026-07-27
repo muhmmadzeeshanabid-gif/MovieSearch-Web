@@ -24,22 +24,11 @@ export default function RecommendationRow({ title, movies, onPlayTrailer }) {
 
               <Link href={`/movie?id=${movie.id}`} aria-label={`Open ${movie.title}`} className="absolute inset-0 z-10 rounded-lg" />
 
-              {onPlayTrailer && (
-                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100">
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      onPlayTrailer(movie);
-                    }}
-                    className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/90 shadow-xl transition-transform duration-300 hover:scale-105"
-                    aria-label={`Play trailer for ${movie.title}`}
-                  >
-                    <Play className="ml-0.5 h-6 w-6 fill-current text-primary-foreground" />
-                  </button>
+              <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/90 shadow-xl transition-transform duration-300 group-hover:scale-105">
+                  <Play className="ml-0.5 h-6 w-6 fill-current text-primary-foreground" />
                 </div>
-              )}
+              </div>
 
               <div className="absolute bottom-0 left-0 right-0 z-10 p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                 <p className="truncate text-sm font-medium text-white">{movie.title}</p>

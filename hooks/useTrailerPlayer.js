@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { getMovieTrailer } from "@/lib/tmdb";
+import { getMovieTrailer, getTVTrailer } from "@/lib/tmdb";
 
 const initialState = {
   open: false,
@@ -26,7 +26,7 @@ export function useTrailerPlayer() {
     }
   }, []);
 
-  const openTrailer = useCallback(async (movie) => {
+  const openTrailer = useCallback(async (movie, mediaType = "movie") => {
     if (!movie?.id) {
       return;
     }
@@ -42,7 +42,8 @@ export function useTrailerPlayer() {
       error: null,
     });
 
-    const trailer = await getMovieTrailer(movie.id);
+    const fetchTrailer = mediaType === "tv" ? getTVTrailer : getMovieTrailer;
+    const trailer = await fetchTrailer(movie.id);
 
     if (requestId !== requestIdRef.current) {
       return;

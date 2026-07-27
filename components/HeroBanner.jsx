@@ -1,77 +1,256 @@
 import Link from "next/link";
-import { Info, Play, Search } from "lucide-react";
-import { backdropUrl } from "@/lib/tmdb";
+import { useState, useRef, useEffect } from "react";
+import { Play, Info, Star, Calendar } from "lucide-react";
+import { backdropUrl, posterUrl } from "@/lib/tmdb";
 
-export default function HeroBanner({ movie, searchQuery, onSearch, loading, onPlayTrailer }) {
-  const backgroundImage = movie ? backdropUrl(movie.backdrop_path) : null;
-  const fallbackBackground = {
-    backgroundImage:
-      "radial-gradient(circle at top right, hsl(var(--primary) / 0.35), transparent 34%), radial-gradient(circle at bottom left, hsl(var(--accent) / 0.45), transparent 30%), linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)))",
+const GENRE_MAP = {
+  28: "Action",
+  12: "Adventure",
+  16: "Animation",
+  35: "Comedy",
+  80: "Crime",
+  99: "Documentary",
+  18: "Drama",
+  10751: "Family",
+  14: "Fantasy",
+  36: "History",
+  27: "Horror",
+  10402: "Music",
+  9648: "Mystery",
+  10749: "Romance",
+  878: "Sci-Fi",
+  53: "Thriller",
+  10752: "War",
+  37: "Western",
+  10759: "Action & Adventure",
+  10765: "Sci-Fi & Fantasy",
+};
+
+function getGenresForItem(item) {
+  if (item?.genre_ids && Array.isArray(item.genre_ids) && item.genre_ids.length > 0) {
+    const names = item.genre_ids.map((id) => GENRE_MAP[id]).filter(Boolean);
+    if (names.length > 0) {
+      return names.slice(0, 2).join(", ");
+    }
+  }
+  return item?.first_air_date ? "Tv Show" : "Action, Drama";
+}
+
+export default function HeroBanner({
+  featuredList = [],
+  movie,
+  loading = false,
+}) {
+  const [activeMovieIndex, setActiveMovieIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const thumbnailScrollRef = useRef(null);
+  const prevFeaturedRef = useRef(featuredList);
+
+  // Preserve active movie index or match by ID when featuredList updates
+  useEffect(() => {
+    if (featuredList && featuredList.length > 0) {
+      const prevList = prevFeaturedRef.current;
+      if (prevList && prevList.length > 0 && prevList !== featuredList) {
+        const activeItem = prevList[activeMovieIndex];
+        if (activeItem && activeItem.id) {
+          const newIdx = featuredList.findIndex((item) => item && item.id === activeItem.id);
+          if (newIdx !== -1) {
+            setActiveMovieIndex(newIdx);
+          } else if (activeMovieIndex >= featuredList.length) {
+            setActiveMovieIndex(0);
+          }
+        }
+      } else if (activeMovieIndex >= featuredList.length) {
+        setActiveMovieIndex(0);
+      }
+    }
+    prevFeaturedRef.current = featuredList;
+  }, [featuredList, activeMovieIndex]);
+
+  // Auto-slide effect every 6 seconds
+  useEffect(() => {
+    const listLen = featuredList && Array.isArray(featuredList) ? Math.min(featuredList.length, 10) : 0;
+    if (listLen <= 1 || isPaused) return;
+
+    const timer = setInterval(() => {
+      setActiveMovieIndex((prev) => (prev + 1) % listLen);
+    }, 6000);
+
+    return () => clearInterval(timer);
+  }, [featuredList, isPaused]);
+
+  // Smooth scroll active card into view
+  useEffect(() => {
+    if (thumbnailScrollRef.current && thumbnailScrollRef.current.children) {
+      const children = thumbnailScrollRef.current.children;
+      const activeElement = children[activeMovieIndex];
+      if (activeElement) {
+        const container = thumbnailScrollRef.current;
+        const elementLeft = activeElement.offsetLeft || 0;
+        const elementWidth = activeElement.offsetWidth || 0;
+        const containerWidth = container.offsetWidth || 0;
+        container.scrollTo({
+          left: elementLeft - containerWidth / 2 + elementWidth / 2,
+          behavior: "smooth"
+        });
+      }
+    }
+  }, [activeMovieIndex]);
+
+  const DEFAULT_FALLBACK_FEATURED = {
+    id: 1081003,
+    title: "Supergirl",
+    overview: "When an unexpected and ruthless adversary strikes too close to home, Kara Zor-El, aka Supergirl, reluctantly joins forces with an unlikely companion on an epic, interstellar journey of vengeance and justice.",
+    backdrop_path: "/8CIgg0gCHIYz0jrx5IcZEOy047J.jpg",
+    poster_path: "/niSvU02l2BONH9ivubV6K1a5QiK.jpg",
+    vote_average: 6.2,
+    release_date: "2026-06-24",
+    media_type: "movie",
   };
 
+  const currentMovie =
+    (featuredList && featuredList[activeMovieIndex]) ||
+    movie ||
+    (featuredList && featuredList[0]) ||
+    DEFAULT_FALLBACK_FEATURED;
+
+  const bgImage = backdropUrl(currentMovie?.backdrop_path, "w1280") || posterUrl(currentMovie?.poster_path, "w780");
+  const rawDate = currentMovie?.release_date || currentMovie?.first_air_date || "2026";
+  const year = typeof rawDate === "string" ? rawDate.split("-")[0] : "2026";
+  const mediaTypeLabel = currentMovie?.first_air_date ? "Tv" : "Movie";
+  const rating = currentMovie?.vote_average ? Number(currentMovie.vote_average).toFixed(1) : "6.5";
+  const movieUrl = `/movie?id=${currentMovie?.id || 1}&media_type=${currentMovie?.first_air_date ? "tv" : "movie"}`;
+
   return (
-    <div className="relative h-[70vh] min-h-[400px] flex items-end overflow-hidden">
-      {backgroundImage ? (
-        <img src={backgroundImage} alt={movie.title} className="absolute inset-0 w-full h-full object-cover" />
-      ) : (
-        <div className="absolute inset-0" style={fallbackBackground} />
-      )}
-      <div className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
-      <div className="absolute inset-0 bg-background/40" />
-
-      <div className="relative container mx-auto px-4 pb-16 space-y-5 max-w-2xl">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[11px] uppercase tracking-[0.28em] text-muted-foreground backdrop-blur-sm">
-          {movie ? "Trending Spotlight" : "Search Mode"}
-        </div>
-
-        <h1 className="font-display text-5xl md:text-7xl text-foreground tracking-wider">
-          {movie ? movie.title : searchQuery ? `Searching "${searchQuery}"` : "Discover movies"}
-        </h1>
-        <p className="text-sm md:text-base text-secondary-foreground line-clamp-3">
-          {movie
-            ? movie.overview
-            : "Your search bar stays here while results load, and the theme switch lives in the navbar."}
-        </p>
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() => movie && onPlayTrailer?.(movie)}
-            disabled={!movie || !onPlayTrailer}
-            className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-md font-semibold hover:bg-primary/90 transition-colors shadow-lg shadow-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Play className="w-5 h-5 fill-current" /> Play
-          </button>
-          {movie ? (
-            <Link
-              href={`/movie?id=${movie.id}`}
-              className="flex items-center gap-2 px-6 py-3 bg-secondary/80 text-secondary-foreground rounded-md font-semibold hover:bg-secondary transition-colors backdrop-blur-sm"
-            >
-              <Info className="w-5 h-5" /> More Info
-            </Link>
-          ) : (
-            <div className="flex items-center rounded-md border border-border bg-secondary/60 px-6 py-3 text-sm text-secondary-foreground backdrop-blur-sm">
-              Search movies from the bar below
-            </div>
-          )}
-        </div>
-
-        <div className="relative pt-2">
-          <Search className="absolute left-4 top-1/2 mt-1 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search movies, shows, genres..."
-            value={searchQuery}
-            onChange={(event) => onSearch(event.target.value)}
-            className="w-full pl-12 pr-4 py-3.5 bg-secondary/80 backdrop-blur-md border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+    <div
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative w-full bg-transparent mb-24 sm:mb-28 md:mb-32 group/hero select-none"
+    >
+      {/* Hero Backdrop Canvas Container - Image clearly visible behind top half of cards */}
+      <div className="relative h-[480px] sm:h-[540px] md:h-[600px] lg:h-[650px] w-full overflow-hidden bg-black shadow-none">
+        {bgImage && (
+          <img
+            key={currentMovie?.id || activeMovieIndex}
+            src={bgImage}
+            alt={currentMovie?.title || currentMovie?.name || "Movie"}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              if (currentMovie?.poster_path && e.currentTarget.src !== posterUrl(currentMovie.poster_path, "w780")) {
+                e.currentTarget.src = posterUrl(currentMovie.poster_path, "w780");
+              } else {
+                e.currentTarget.src = "/placeholder-backdrop.svg";
+              }
+            }}
+            className="absolute inset-0 h-full w-full object-cover object-top transition-all duration-1000 animate-fadeIn filter brightness-105 contrast-105"
           />
-        </div>
-
-        {loading && (
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
-            Updating results
-          </div>
         )}
+
+        {/* Soft Dark Overlay - Subtle bottom gradient so hero backdrop image is clearly visible behind cards */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-transparent w-full md:w-3/4" />
+
+        {/* Hero Metadata & Action Buttons */}
+        <div className="absolute top-0 left-0 bottom-28 sm:bottom-32 md:bottom-36 p-6 sm:p-10 md:p-14 flex flex-col justify-end max-w-3xl space-y-3.5 z-10">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-none filter drop-shadow-xl uppercase">
+            {currentMovie?.title || currentMovie?.name}
+          </h1>
+
+          <div className="flex items-center gap-3 text-xs sm:text-sm font-semibold text-zinc-300 drop-shadow">
+            <span>{mediaTypeLabel}</span>
+            <span className="flex items-center gap-1 text-white">
+              <Star className="h-3.5 w-3.5 fill-white text-white" />
+              <span>{rating}</span>
+            </span>
+            <span className="flex items-center gap-1 text-white">
+              <Calendar className="h-3.5 w-3.5 text-white" />
+              <span>{year}</span>
+            </span>
+          </div>
+
+          <p className="text-xs sm:text-sm text-zinc-200 line-clamp-2 sm:line-clamp-3 leading-relaxed max-w-xl font-normal filter drop-shadow">
+            {currentMovie?.overview || "After an unprecedented attack on his unit, a high-ranking officer set to leave the field leads a perilous mission that forces him to confront his past."}
+          </p>
+
+          <div className="flex items-center gap-3 pt-2">
+            <Link
+              href={movieUrl}
+              className="flex items-center gap-2 px-6 py-2.5 bg-yellow-500 hover:bg-yellow-400 text-black rounded-lg font-black text-xs sm:text-sm transition-all shadow-xl hover:scale-105 cursor-pointer"
+            >
+              <Play className="h-4 w-4 fill-black text-black" />
+              <span>Play</span>
+            </Link>
+
+            <Link
+              href={movieUrl}
+              className="flex items-center gap-2 px-5 py-2.5 bg-black/40 hover:bg-black/70 text-white rounded-lg font-semibold text-xs sm:text-sm transition-all border border-white/40 backdrop-blur-md cursor-pointer"
+            >
+              <Info className="h-4 w-4 text-white" />
+              <span>See More</span>
+            </Link>
+          </div>
+        </div>
       </div>
+
+      {/* 
+        Bottom Thumbnail Slider Container 
+        - Centered vertically on the bottom edge line of Hero Banner (bottom-0 translate-y-1/2)
+        - Hero image clearly visible behind top half of cards
+        - Card shadows removed
+      */}
+      {featuredList && featuredList.length > 0 && (
+        <div className="absolute bottom-0 translate-y-1/2 left-0 right-0 z-30 px-6 sm:px-12 md:px-16 lg:px-20">
+          <div
+            ref={thumbnailScrollRef}
+            className="flex items-center gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth py-3"
+          >
+            {featuredList.slice(0, 10).map((item, idx) => {
+              if (!item) return null;
+              const isActive = idx === activeMovieIndex;
+              const itemThumb = backdropUrl(item.backdrop_path, "w780") || posterUrl(item.poster_path, "w500");
+              const genreText = getGenresForItem(item);
+
+              return (
+                <button
+                  key={`hero-thumb-${item.id || idx}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveMovieIndex(idx)}
+                  className={`group/card relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-15px)] h-36 sm:h-40 md:h-44 lg:h-48 shrink-0 snap-start rounded-2xl overflow-hidden text-left transition-all duration-300 shadow-none cursor-pointer bg-slate-900 ${
+                    isActive
+                      ? "border-2 border-yellow-500 scale-100 z-10 opacity-100 shadow-lg shadow-yellow-500/20"
+                      : "border border-white/20 opacity-95 hover:opacity-100 hover:scale-[1.02] hover:border-white/40"
+                  }`}
+                >
+                  {/* Original vivid picture colors */}
+                  <img
+                    src={itemThumb}
+                    alt={item.title || item.name || "Movie"}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      if (item?.poster_path && e.currentTarget.src !== posterUrl(item.poster_path, "w500")) {
+                        e.currentTarget.src = posterUrl(item.poster_path, "w500");
+                      } else {
+                        e.currentTarget.src = "/placeholder-backdrop.svg";
+                      }
+                    }}
+                    className="h-full w-full object-cover filter brightness-100 contrast-105 transition-transform duration-300 group-hover/card:scale-105"
+                  />
+
+                  {/* Text Gradient Overlay strictly at bottom half */}
+                  <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/95 via-black/50 to-transparent p-3.5 sm:p-4 flex flex-col justify-end">
+                    <p className="text-xs sm:text-sm font-extrabold text-white truncate drop-shadow-md">
+                      {item.title || item.name}
+                    </p>
+                    <p className="text-[10px] sm:text-xs text-zinc-300 font-semibold truncate mt-0.5">
+                      {genreText}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

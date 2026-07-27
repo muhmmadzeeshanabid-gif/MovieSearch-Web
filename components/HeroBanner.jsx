@@ -183,9 +183,9 @@ export default function HeroBanner({
 
             <Link
               href={movieUrl}
-              className="flex items-center gap-2 px-5 py-2.5 bg-black/40 hover:bg-black/70 text-white rounded-lg font-semibold text-xs sm:text-sm transition-all border border-white/40 backdrop-blur-md cursor-pointer"
+              className="group/semore flex items-center gap-2 px-5 py-2.5 bg-black/40 hover:bg-yellow-500 text-white hover:text-black rounded-lg font-bold text-xs sm:text-sm transition-all border border-white/40 hover:border-yellow-500 backdrop-blur-md cursor-pointer shadow-md"
             >
-              <Info className="h-4 w-4 text-white" />
+              <Info className="h-4 w-4 text-white group-hover/semore:text-black transition-colors" />
               <span>See More</span>
             </Link>
           </div>

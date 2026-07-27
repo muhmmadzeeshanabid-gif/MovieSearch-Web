@@ -97,15 +97,15 @@ export default function ContinueWatchingRow({ onSeeAll }) {
 
                 {/* Hover Play Button Overlay */}
                 <div className="absolute inset-0 bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-center justify-center pointer-events-none">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-600 text-white shadow-xl scale-90 group-hover:scale-100 transition-transform duration-300">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-yellow-500 text-black shadow-xl scale-90 group-hover:scale-100 transition-transform duration-300 font-extrabold">
                     <Play className="ml-0.5 h-5 w-5 fill-current" />
                   </div>
                 </div>
 
                 {/* Top-Left Bookmark Icon */}
                 <div className="absolute top-2 left-2 z-20 pointer-events-none">
-                  <div className="flex h-6 w-6 items-center justify-center rounded bg-black/75 backdrop-blur-md text-slate-200 border border-white/20 shadow">
-                    <Bookmark className="h-3.5 w-3.5" />
+                  <div className="flex h-6 w-6 items-center justify-center rounded bg-black/75 backdrop-blur-md text-yellow-400 border border-yellow-500/30 shadow">
+                    <Bookmark className="h-3.5 w-3.5 fill-yellow-400" />
                   </div>
                 </div>
 
@@ -119,8 +119,8 @@ export default function ContinueWatchingRow({ onSeeAll }) {
                   <X className="h-3.5 w-3.5 stroke-[3]" />
                 </button>
 
-                {/* Bottom Glowing Blue Time Bar */}
-                <div className="absolute bottom-0 left-0 right-0 z-20 bg-[#2563eb] text-white py-1 px-2 text-center text-[10px] sm:text-[11px] font-bold tracking-wide shadow-md">
+                {/* Bottom Yellow Watched Time Bar */}
+                <div className="absolute bottom-0 left-0 right-0 z-20 bg-yellow-500 text-black py-1 px-2 text-center text-[10px] sm:text-[11px] font-black tracking-wide shadow-md">
                   {timeText}
                 </div>
 

@@ -28,7 +28,9 @@ import {
   Minimize,
   Keyboard,
   Volume2,
-  VolumeX
+  VolumeX,
+  Globe,
+  Check
 } from "lucide-react";
 import NoticeModal from "@/components/NoticeModal";
 import TrailerModal from "@/components/TrailerModal";
@@ -264,6 +266,15 @@ export default function MovieDetailPage() {
     if (!seasonEpisodes || seasonEpisodes.length === 0) return null;
     return seasonEpisodes.find((ep) => ep.episode_number === selectedEpisode) || seasonEpisodes[0];
   }, [seasonEpisodes, selectedEpisode]);
+
+  const availableLanguages = useMemo(() => {
+    const defaultList = ["Hindi Dubbed", "English Original", "Dual Audio (Hindi + Eng)", "Urdu / Subtitled"];
+    if (movie?.spoken_languages && Array.isArray(movie.spoken_languages) && movie.spoken_languages.length > 0) {
+      const tmdbLangs = movie.spoken_languages.map((l) => l.english_name || l.name).filter(Boolean);
+      return Array.from(new Set(["Hindi Dubbed", "Dual Audio (Hindi + Eng)", ...tmdbLangs, "Urdu / Subtitled"]));
+    }
+    return defaultList;
+  }, [movie?.spoken_languages]);
 
   const watchingTitle = useMemo(() => {
     if (!movie) return "";
@@ -671,7 +682,7 @@ export default function MovieDetailPage() {
                   />
                 </div>
 
-                {/* Top Overlay Title */}
+                {/* Top Overlay Title & Right Audio Language Selector */}
                 <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-4 p-4 bg-gradient-to-b from-black/90 via-black/50 to-transparent pointer-events-none">
                   <div className="min-w-0 space-y-0.5 pointer-events-auto max-w-[35%] sm:max-w-[40%]">
                     <h2 className="text-sm sm:text-base font-black text-white tracking-wide truncate filter drop-shadow">
@@ -682,6 +693,54 @@ export default function MovieDetailPage() {
                       <span>•</span>
                       <span>{movie.genres?.map((g) => g.name).slice(0, 2).join(", ") || "HD STREAM"}</span>
                     </p>
+                  </div>
+
+                  {/* Audio Language Selection Dropdown (Equal Width & Theme Adaptive) */}
+                  <div className="relative pointer-events-auto z-30 w-48 sm:w-52">
+                    <button
+                      type="button"
+                      onClick={() => setLangDropdownOpen(!langDropdownOpen)}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 text-xs font-extrabold shadow-xl backdrop-blur-md transition-all cursor-pointer border ${
+                        langDropdownOpen
+                          ? "rounded-t-lg bg-card text-foreground border-yellow-500/60"
+                          : "rounded-lg bg-black/80 hover:bg-yellow-500 hover:text-black text-yellow-400 border-yellow-500/40"
+                      }`}
+                      title="Select Audio Language"
+                    >
+                      <div className="flex items-center gap-2 min-w-0 truncate">
+                        <Globe className="w-4 h-4 shrink-0 text-yellow-500" />
+                        <span className="truncate">{selectedLanguage}</span>
+                      </div>
+                      <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${langDropdownOpen ? "rotate-180 text-yellow-500" : ""}`} />
+                    </button>
+
+                    {/* Language Selection Modal Card - Equal Width & Theme Adaptive */}
+                    {langDropdownOpen && (
+                      <div className="absolute right-0 left-0 top-full w-full bg-card text-card-foreground border-x border-b border-yellow-500/60 rounded-b-lg shadow-2xl overflow-hidden backdrop-blur-xl z-50 animate-fadeIn text-xs">
+                        <div className="px-3.5 py-2 border-b border-border text-[10px] uppercase font-black text-yellow-500 tracking-wider flex items-center justify-between bg-muted/40">
+                          <span>Audio Language</span>
+                          <span className="text-[9px] text-muted-foreground font-mono font-normal">Available</span>
+                        </div>
+                        <div className="py-1 max-h-48 overflow-y-auto no-scrollbar">
+                          {availableLanguages.map((lang) => (
+                            <button
+                              key={lang}
+                              type="button"
+                              onClick={() => {
+                                setSelectedLanguage(lang);
+                                setLangDropdownOpen(false);
+                              }}
+                              className={`w-full flex items-center justify-between px-3.5 py-2.5 hover:bg-yellow-500/20 hover:text-yellow-500 text-left transition-colors font-bold ${
+                                selectedLanguage === lang ? "text-yellow-500 bg-yellow-500/10 font-black" : "text-foreground"
+                              }`}
+                            >
+                              <span className="truncate pr-2">{lang}</span>
+                              {selectedLanguage === lang && <Check className="w-3.5 h-3.5 text-yellow-500 shrink-0" />}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -1141,17 +1200,6 @@ export default function MovieDetailPage() {
         </div>
       )}
 
-      {/* Floating Settings Button at Bottom Right */}
-      <div className="fixed bottom-4 right-4 z-50">
-        <button
-          type="button"
-          onClick={() => setServerModalOpen(true)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-yellow-500 text-black shadow-2xl transition-transform hover:scale-110 cursor-pointer"
-          title="Settings / Server"
-        >
-          <Settings className="w-5 h-5" />
-        </button>
-      </div>
     </div>
   );
 }

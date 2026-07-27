@@ -5,6 +5,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import Footer from "@/components/Footer";
 import LoginModal from "@/components/LoginModal";
+import ChatbotModal from "@/components/ChatbotModal";
 import { SITE_CONFIG } from "@/lib/config";
 import { initAdBlockEngine } from "@/lib/adblockEngine";
 
@@ -17,6 +18,7 @@ export default function App({ Component, pageProps }) {
     <ThemeProvider>
       <AuthProvider>
         <LoginModal />
+        <ChatbotModal />
         <Head>
           <title>VIDBOX | Watch & Stream HD Movies & TV Series Online Free</title>
           <meta

@@ -52,8 +52,8 @@ export default function Footer() {
   const currentBg = backdrops[bgIndex] || DEFAULT_BACKDROPS[0];
 
   return (
-    <footer className="relative w-full overflow-hidden bg-[#090a0f] text-white mt-0 pt-12 pb-10 shadow-2xl border-t border-slate-700/50 dark:border-white/10">
-      {/* Auto-Rotating Movie & TV Series Backdrop Image - Lighter, Brighter & Vibrant */}
+    <footer className="relative w-full overflow-hidden bg-[#090a0f] text-white mt-0 pt-12 pb-10 shadow-2xl border-t border-slate-700/50 dark:border-white/10 select-none">
+      {/* Auto-Rotating Movie & TV Series Backdrop Image */}
       <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
         <img
           key={currentBg}
@@ -65,19 +65,23 @@ export default function Footer() {
           }}
           className="w-full h-full object-cover object-center filter opacity-95 brightness-115 contrast-110 saturate-110 transition-all duration-1000 animate-fadeIn"
         />
-        {/* Softened Light Overlay for Maximum Background Movie Visibility & Clear Text */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/30 to-black/65" />
       </div>
 
-      {/* Footer Content with Drop Shadows */}
+      {/* Footer Content */}
       <div className="relative z-10 container mx-auto px-4 sm:px-8 space-y-6">
         {/* Top Header Row */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
-          {/* Left Column: Logo & Left Links */}
+          {/* Left Column: Fancy Zeebox Logo & Links */}
           <div className="space-y-3">
-            <Link href="/" className="inline-block group">
-              <span className="font-black text-3xl sm:text-4xl tracking-wider text-yellow-500 font-display transition-transform group-hover:scale-105 filter drop-shadow-md">
-                VIDBOX
+            <Link href="/" className="flex items-center gap-1 group">
+              {/* Fancy Cut Badge for 'ZEE' */}
+              <span className="relative inline-flex items-center justify-center px-3 py-1 font-black text-2xl tracking-wider text-black bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 rounded-tl-2xl rounded-br-2xl transform -skew-x-6 shadow-md border border-yellow-300/80 group-hover:scale-105 transition-transform font-display uppercase">
+                <span className="transform skew-x-6">ZEE</span>
+              </span>
+              {/* Uppercase text with letter spacing for 'BOX' */}
+              <span className="font-black text-3xl tracking-widest text-white group-hover:text-yellow-400 transition-colors font-display ml-1 uppercase">
+                BOX
               </span>
             </Link>
             <nav className="flex flex-wrap items-center gap-4 text-xs font-bold text-zinc-200 drop-shadow">
@@ -104,7 +108,7 @@ export default function Footer() {
             <Link href="/?media_type=tv" className="hover:text-yellow-400 transition-colors">
               Tv shows
             </Link>
-            <Link href="/?type=cartoons" className="hover:text-yellow-400 transition-colors">
+            <Link href="/filter?genre=16" className="hover:text-yellow-400 transition-colors">
               Animes
             </Link>
             <Link href="/favorites" className="hover:text-yellow-400 transition-colors">
@@ -119,15 +123,15 @@ export default function Footer() {
         {/* Bottom Disclaimer Paragraphs */}
         <div className="text-center space-y-3 max-w-4xl mx-auto pt-2">
           <p className="text-xs sm:text-sm font-bold text-yellow-400 leading-relaxed drop-shadow-md">
-            vidbox.to is top of free streaming website, where to watch movies online free without registration required. With a big database and great features, we&apos;re confident. vidbox.to is the best free movies online website in the space that you can&apos;t simply miss!
+            zeebox.to is top free streaming website, where you watch movies online free without registration required. With a big database and great features, we&apos;re confident zeebox.to is the best free movies streaming platform!
           </p>
 
           <p className="text-[11px] sm:text-xs text-zinc-100 leading-relaxed font-semibold drop-shadow">
-            This site does not store any files on our server, we only linked to the media which is hosted on 3rd party services.
+            This site does not store any files on our server, we only link to media hosted on 3rd party services.
           </p>
 
           <div className="text-[11px] text-zinc-300 font-semibold drop-shadow">
-            Vidbox &copy; {new Date().getFullYear()}. All Rights Reserved
+            Zeebox &copy; {new Date().getFullYear()} Zeeshan Abid. All Rights Reserved
           </div>
         </div>
       </div>

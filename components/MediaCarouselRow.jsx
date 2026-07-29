@@ -67,7 +67,7 @@ export default function MediaCarouselRow({
           {items.map((movie, index) => (
             <div
               key={`${movie.id}-${index}`}
-              className="w-36 sm:w-44 md:w-48 shrink-0"
+              className="w-[calc((100%-1.25rem)/3)] min-w-[95px] xs:w-36 sm:w-44 md:w-48 shrink-0"
             >
               <MovieCard
                 movie={movie}

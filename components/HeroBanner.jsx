@@ -125,7 +125,7 @@ export default function HeroBanner({
     <div
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full bg-transparent mb-24 sm:mb-28 md:mb-32 group/hero select-none"
+      className="relative w-full bg-transparent mb-32 sm:mb-28 md:mb-32 group/hero select-none"
     >
       {/* Hero Backdrop Canvas Container - Image clearly visible behind top half of cards */}
       <div className="relative h-[480px] sm:h-[540px] md:h-[600px] lg:h-[650px] w-full overflow-hidden bg-black shadow-none">
@@ -175,7 +175,7 @@ export default function HeroBanner({
           <div className="flex items-center gap-3 pt-2">
             <Link
               href={movieUrl}
-              className="flex items-center gap-2 px-6 py-2.5 bg-yellow-500 hover:bg-yellow-400 text-black rounded-lg font-black text-xs sm:text-sm transition-all shadow-xl hover:scale-105 cursor-pointer"
+              className="flex items-center justify-center gap-2 px-6 py-2.5 bg-white hover:bg-zinc-200 text-black rounded-xl font-black text-xs sm:text-sm transition-all shadow-xl hover:scale-105 cursor-pointer"
             >
               <Play className="h-4 w-4 fill-black text-black" />
               <span>Play</span>
@@ -183,9 +183,9 @@ export default function HeroBanner({
 
             <Link
               href={movieUrl}
-              className="group/semore flex items-center gap-2 px-5 py-2.5 bg-black/40 hover:bg-yellow-500 text-white hover:text-black rounded-lg font-bold text-xs sm:text-sm transition-all border border-white/40 hover:border-yellow-500 backdrop-blur-md cursor-pointer shadow-md"
+              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-white/15 hover:bg-white/25 text-white rounded-xl font-bold text-xs sm:text-sm transition-all border border-white/25 backdrop-blur-md cursor-pointer shadow-md"
             >
-              <Info className="h-4 w-4 text-white group-hover/semore:text-black transition-colors" />
+              <Info className="h-4 w-4 text-white" />
               <span>See More</span>
             </Link>
           </div>
@@ -215,7 +215,7 @@ export default function HeroBanner({
                   key={`hero-thumb-${item.id || idx}-${idx}`}
                   type="button"
                   onClick={() => setActiveMovieIndex(idx)}
-                  className={`group/card relative w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-15px)] h-36 sm:h-40 md:h-44 lg:h-48 shrink-0 snap-start rounded-2xl overflow-hidden text-left transition-all duration-300 shadow-none cursor-pointer bg-slate-900 ${
+                  className={`group/card relative w-full sm:w-[calc(50%-8px)] md:w-[calc(33.333%-11px)] lg:w-[calc(25%-15px)] h-52 sm:h-44 md:h-48 lg:h-52 shrink-0 snap-start rounded-2xl overflow-hidden text-left transition-all duration-300 shadow-none cursor-pointer bg-slate-900 ${
                     isActive
                       ? "border-2 border-yellow-500 scale-100 z-10 opacity-100 shadow-lg shadow-yellow-500/20"
                       : "border border-white/20 opacity-95 hover:opacity-100 hover:scale-[1.02] hover:border-white/40"

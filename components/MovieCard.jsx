@@ -60,30 +60,28 @@ export default function MovieCard({ movie, index = 0 }) {
           </div>
         </div>
 
-        {/* Top-Left Bookmark / Saved Icon on ALL Cards */}
-        <div className="absolute top-2 left-2 z-20 flex items-center gap-1.5 pointer-events-auto">
-          <button
-            type="button"
-            onClick={handleToggleSave}
-            title={saved ? "Remove from Watchlist" : "Save to Watchlist"}
-            className={`flex h-6 w-6 items-center justify-center rounded transition-all shadow ${
-              saved
-                ? "bg-yellow-500 text-black border border-yellow-400 font-bold"
-                : "bg-black/75 text-zinc-300 hover:bg-yellow-500 hover:text-black border border-white/20"
-            }`}
-          >
-            <Bookmark className={`h-3.5 w-3.5 ${saved ? "fill-black" : ""}`} />
-          </button>
-        </div>
+        {/* Top-Left Bookmark / Saved Icon Flush Against Top-Left Corner */}
+        <button
+          type="button"
+          onClick={handleToggleSave}
+          title={saved ? "Remove from Watchlist" : "Save to Watchlist"}
+          className={`absolute top-0 left-0 z-20 flex h-7 w-7 items-center justify-center rounded-br-xl rounded-tl-xl transition-all shadow border-b border-r cursor-pointer pointer-events-auto ${
+            saved
+              ? "bg-yellow-500 text-black border-yellow-400 font-extrabold"
+              : "bg-black/65 backdrop-blur-md text-slate-200 border-white/20 hover:text-yellow-400 hover:border-yellow-500/50"
+          }`}
+        >
+          <Bookmark className={`h-3.5 w-3.5 ${saved ? "fill-black text-black" : ""}`} />
+        </button>
 
         {/* Top-Right Star Rating / Quality Badge */}
         {rating ? (
-          <div className="absolute top-2 right-2 z-20 flex items-center gap-1 rounded bg-black/85 backdrop-blur-md px-1.5 py-0.5 text-[10px] font-extrabold text-yellow-400 border border-yellow-400/30 shadow">
+          <div className="absolute top-0 right-0 z-20 flex items-center gap-1 rounded-bl-xl rounded-tr-xl bg-black/85 backdrop-blur-md px-2 py-1 text-[10px] font-extrabold text-yellow-400 border-b border-l border-yellow-400/30 shadow">
             <Star className="h-2.5 w-2.5 fill-yellow-400 text-yellow-400" />
             <span>{rating}</span>
           </div>
         ) : (
-          <div className="absolute top-2 right-2 z-20 rounded bg-black/85 backdrop-blur-md px-1.5 py-0.5 text-[9px] font-bold text-zinc-300 border border-white/10 shadow uppercase">
+          <div className="absolute top-0 right-0 z-20 rounded-bl-xl rounded-tr-xl bg-black/85 backdrop-blur-md px-2 py-1 text-[9px] font-bold text-zinc-300 border-b border-l border-white/10 shadow uppercase">
             HD
           </div>
         )}

@@ -97,7 +97,7 @@ export default function ContinueWatchingRow({ onSeeAll }) {
           return (
             <div
               key={`cw-${item.id}-${index}`}
-              className="group relative w-36 sm:w-44 md:w-48 shrink-0 flex flex-col overflow-hidden rounded-xl bg-card border border-border shadow-lg transition-all duration-300 hover:scale-[1.02]"
+              className="group relative w-[calc((100%-1.25rem)/3)] min-w-[95px] xs:w-36 sm:w-44 md:w-48 shrink-0 flex flex-col overflow-hidden rounded-xl bg-card border border-border shadow-lg transition-all duration-300 hover:scale-[1.02]"
             >
               {/* Poster Image Container */}
               <div className="relative aspect-[2/3] w-full overflow-hidden bg-black">
@@ -115,32 +115,32 @@ export default function ContinueWatchingRow({ onSeeAll }) {
                   </div>
                 </div>
 
-                {/* Top-Left Bookmark Button (Active only when user logged in & favorited) */}
+                {/* Top-Left Bookmark Button - Flush against top-left corner (User Screenshot 2) */}
                 <button
                   type="button"
                   onClick={(e) => handleBookmarkClick(e, item)}
                   title={isFav ? "Remove from Watchlist" : "Add to Watchlist"}
-                  className={`absolute top-2 left-2 z-30 flex h-6 w-6 items-center justify-center rounded transition-all shadow border cursor-pointer ${
+                  className={`absolute top-0 left-0 z-30 flex h-7 w-7 items-center justify-center rounded-br-xl rounded-tl-xl transition-all shadow border-b border-r cursor-pointer ${
                     isFav
                       ? "bg-yellow-500 text-black border-yellow-400 font-extrabold"
-                      : "bg-black/75 backdrop-blur-md text-slate-300 border-white/20 hover:text-yellow-400 hover:border-yellow-500/50"
+                      : "bg-black/65 backdrop-blur-md text-slate-200 border-white/20 hover:text-yellow-400 hover:border-yellow-500/50"
                   }`}
                 >
                   <Bookmark className={`h-3.5 w-3.5 ${isFav ? "fill-black text-black" : ""}`} />
                 </button>
 
-                {/* Top-Right Red Close (✕) Remove Button */}
+                {/* Top-Right Red Close (✕) Remove Button - Flush against top-right corner (User Screenshot 2) */}
                 <button
                   type="button"
                   onClick={(e) => handleRemove(e, item.id)}
                   title="Remove from Continue Watching"
-                  className="absolute top-2 right-2 z-30 flex h-6 w-6 items-center justify-center rounded bg-red-600 text-white hover:bg-red-500 transition-all shadow-md cursor-pointer border border-red-400/40"
+                  className="absolute top-0 right-0 z-30 flex h-7 w-7 items-center justify-center rounded-bl-xl rounded-tr-xl bg-red-600 hover:bg-red-500 text-white transition-all shadow cursor-pointer border-b border-l border-red-400/40"
                 >
                   <X className="h-3.5 w-3.5 stroke-[3]" />
                 </button>
 
-                {/* Bottom Yellow Watched Time Bar */}
-                <div className="absolute bottom-0 left-0 right-0 z-20 bg-yellow-500 text-black py-1 px-2 text-center text-[10px] sm:text-[11px] font-black tracking-wide shadow-md">
+                {/* Bottom Single-Line Watched Time Bar - Always Yellow Background */}
+                <div className="absolute bottom-0 left-0 right-0 z-20 bg-yellow-500 text-black py-1 px-1 text-center text-[10px] sm:text-[11px] font-black tracking-tight shadow-md whitespace-nowrap truncate uppercase">
                   {timeText}
                 </div>
 

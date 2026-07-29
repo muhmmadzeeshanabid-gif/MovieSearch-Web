@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Eye, EyeOff } from "lucide-react";
+import { X, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -34,12 +34,15 @@ export default function LoginModal() {
     openSignup,
     login,
     signup,
+    loginWithGoogle,
   } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
 
   const isOpen = isLoginOpen || isSignupOpen;
   const isSignupMode = isSignupOpen;
@@ -47,6 +50,7 @@ export default function LoginModal() {
   if (!isOpen) return null;
 
   const handleClose = () => {
+    setErrorMsg(null);
     if (isSignupMode) {
       closeSignup();
     } else {
@@ -54,22 +58,44 @@ export default function LoginModal() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isSignupMode) {
-      if (!name || !email || !password) return;
-      signup(name, email, password);
-    } else {
-      if (!email || !password) return;
-      login(email, password);
+    setErrorMsg(null);
+    setLoading(true);
+
+    try {
+      if (isSignupMode) {
+        if (!name || !email || !password) return;
+        await signup(name, email, password);
+      } else {
+        if (!email || !password) return;
+        await login(email, password);
+      }
+    } catch (err) {
+      const code = err?.code || "";
+      if (code.includes("auth/user-not-found") || code.includes("auth/wrong-password") || code.includes("auth/invalid-credential")) {
+        setErrorMsg("Invalid email or password. Please check your credentials.");
+      } else if (code.includes("auth/email-already-in-use")) {
+        setErrorMsg("An account with this email already exists. Please login.");
+      } else if (code.includes("auth/weak-password")) {
+        setErrorMsg("Password should be at least 6 characters.");
+      } else {
+        setErrorMsg(err.message || "Failed to authenticate. Please try again.");
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleGoogleAuth = () => {
-    if (isSignupMode) {
-      signup("Google User", "user@gmail.com", "password123");
-    } else {
-      login("user@gmail.com", "password123");
+  const handleGoogleAuth = async () => {
+    setErrorMsg(null);
+    setLoading(true);
+    try {
+      await loginWithGoogle();
+    } catch (err) {
+      setErrorMsg(err.message || "Google sign in failed.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -105,22 +131,31 @@ export default function LoginModal() {
           </button>
 
           {/* Modal Header */}
-          <div className="text-center mb-6">
+          <div className="text-center mb-5">
             <h2 className="text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
               {isSignupMode ? "Create an Account" : "Welcome Back"}
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium mt-1">
               {isSignupMode
-                ? "Sign up to save favorites & watchlist"
+                ? "Sign up to save favorites & sync watchlist"
                 : "Sign in to access your account"}
             </p>
           </div>
 
+          {/* Error Banner */}
+          {errorMsg && (
+            <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
           {/* Google Sign-In Button */}
           <button
             type="button"
+            disabled={loading}
             onClick={handleGoogleAuth}
-            className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl border border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-all shadow-sm mb-5 cursor-pointer"
+            className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl border border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/5 text-zinc-700 dark:text-zinc-200 font-bold text-xs transition-all shadow-sm mb-5 cursor-pointer disabled:opacity-50"
           >
             <GoogleSvg />
             <span>
@@ -209,9 +244,10 @@ export default function LoginModal() {
 
             <button
               type="submit"
-              className="w-full py-3 px-4 bg-yellow-500 hover:bg-yellow-400 text-black font-black text-xs rounded-xl shadow-lg shadow-yellow-500/20 transition-all cursor-pointer mt-3"
+              disabled={loading}
+              className="w-full py-3 px-4 bg-yellow-500 hover:bg-yellow-400 disabled:opacity-50 text-black font-black text-xs rounded-xl shadow-lg shadow-yellow-500/20 transition-all cursor-pointer mt-3"
             >
-              {isSignupMode ? "Create Account" : "Sign In"}
+              {loading ? "Processing..." : isSignupMode ? "Create Account" : "Sign In"}
             </button>
           </form>
 

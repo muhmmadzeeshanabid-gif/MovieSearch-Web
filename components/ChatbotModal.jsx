@@ -60,7 +60,7 @@ export default function ChatbotModal() {
     {
       id: "welcome-1",
       sender: "bot",
-      text: "Hello! 🍿 I am VIDBOX AI Assistant. What kind of movie or series are you looking for today?",
+      text: "Hello! 🍿 I am Zeebox AI Assistant. What kind of movie or series are you looking for today?",
       options: [
         "🔥 Trending Action Movies",
         "🧠 Mind-Bending Sci-Fi",
@@ -113,7 +113,7 @@ export default function ChatbotModal() {
           {
             id: (Date.now() + 1).toString(),
             sender: "bot",
-            text: "We'd love to hear your feedback! Please rate your streaming experience on VIDBOX below:"
+            text: "We'd love to hear your feedback! Please rate your streaming experience on Zeebox below:"
           }
         ]);
       }, 700);
@@ -132,7 +132,7 @@ export default function ChatbotModal() {
           poster_path: item.poster_path,
           vote_average: item.vote_average ? Number(item.vote_average.toFixed(1)) : 8.0,
           year: (item.release_date || item.first_air_date || "").slice(0, 4) || "2024",
-          reason: item.overview ? item.overview.slice(0, 90) + "..." : "Top recommended title on VIDBOX!"
+          reason: item.overview ? item.overview.slice(0, 90) + "..." : "Top recommended title on Zeebox!"
         }));
       }
 
@@ -178,7 +178,7 @@ export default function ChatbotModal() {
         {
           id: Date.now().toString(),
           sender: "bot",
-          text: `Thank you for your feedback! ⭐ (${rating}/5 Stars). We appreciate your support in making VIDBOX better!`
+          text: `Thank you for your feedback! ⭐ (${rating}/5 Stars). We appreciate your support in making Zeebox better!`
         }
       ]);
       setFeedbackSubmitted(false);
@@ -191,7 +191,7 @@ export default function ChatbotModal() {
       {
         id: "welcome-1",
         sender: "bot",
-        text: "Hello! 🍿 I am VIDBOX AI Assistant. What kind of movie or series are you looking for today?",
+        text: "Hello! 🍿 I am Zeebox AI Assistant. What kind of movie or series are you looking for today?",
         options: [
           "🔥 Trending Action Movies",
           "🧠 Mind-Bending Sci-Fi",
@@ -203,27 +203,10 @@ export default function ChatbotModal() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 select-none">
-      {/* Floating Trigger Button */}
-      {!isOpen && (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          className="group relative flex h-13 w-13 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-yellow-500 text-black shadow-2xl transition-all duration-300 hover:scale-110 hover:bg-yellow-400 cursor-pointer border-2 border-black/20"
-          title="VIDBOX AI Movie Assistant"
-        >
-          <Bot className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.2]" />
-          {/* Glowing pulse indicator */}
-          <span className="absolute -top-1 -right-1 flex h-4 w-4">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-4 w-4 bg-yellow-500 border-2 border-black"></span>
-          </span>
-        </button>
-      )}
-
+    <div className="fixed bottom-20 right-3 sm:bottom-24 sm:right-4 md:bottom-6 md:right-6 z-50 select-none flex flex-col items-end gap-3">
       {/* Chatbot Modal Drawer Container - Light & Dark Theme Adaptive */}
       {isOpen && (
-        <div className="w-[90vw] max-w-[360px] sm:w-96 bg-card text-card-foreground border border-yellow-500/50 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-2xl flex flex-col h-[520px] max-h-[80vh] animate-fadeIn border-t-4 border-t-yellow-500">
+        <div className="w-[90vw] max-w-[360px] sm:w-96 bg-card text-card-foreground border border-yellow-500/50 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-2xl flex flex-col h-[520px] max-h-[75vh] animate-fadeIn border-t-4 border-t-yellow-500">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 bg-muted/90 border-b border-border shrink-0">
             <div className="flex items-center gap-2.5">
@@ -232,7 +215,7 @@ export default function ChatbotModal() {
               </div>
               <div>
                 <h3 className="text-xs sm:text-sm font-black tracking-wide text-yellow-600 dark:text-yellow-400 flex items-center gap-1.5">
-                  <span>VIDBOX AI Assistant</span>
+                  <span>Zeebox AI Assistant</span>
                   <Sparkles className="w-3.5 h-3.5 text-yellow-500 animate-pulse" />
                 </h3>
                 <p className="text-[10px] text-muted-foreground font-semibold flex items-center gap-1">
@@ -342,7 +325,7 @@ export default function ChatbotModal() {
             {isTyping && (
               <div className="flex items-center gap-2 text-muted-foreground text-xs italic bg-muted px-3.5 py-2 rounded-2xl w-fit border border-border">
                 <Bot className="w-3.5 h-3.5 text-yellow-500 animate-spin" />
-                <span>VIDBOX AI is thinking...</span>
+                <span>Zeebox AI is thinking...</span>
               </div>
             )}
 
@@ -351,7 +334,7 @@ export default function ChatbotModal() {
               <form onSubmit={handleFeedbackSubmit} className="p-3.5 rounded-2xl bg-card border border-yellow-500/40 space-y-3 shadow-md">
                 <h4 className="text-xs font-black text-yellow-500 flex items-center gap-1.5">
                   <ThumbsUp className="w-3.5 h-3.5 text-yellow-500" />
-                  <span>Rate VIDBOX Streaming</span>
+                  <span>Rate Zeebox Streaming</span>
                 </h4>
 
                 {/* Rating Stars */}
@@ -427,6 +410,27 @@ export default function ChatbotModal() {
           </div>
         </div>
       )}
+
+      {/* Floating Chatbot Trigger Button - Switches to Close (X) icon when chatbot is open */}
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="group relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-yellow-500 text-black shadow-2xl transition-all duration-300 hover:scale-105 hover:bg-yellow-400 cursor-pointer border border-yellow-400 shrink-0"
+        title={isOpen ? "Close Zeebox AI Assistant" : "Open Zeebox AI Assistant"}
+      >
+        {isOpen ? (
+          <X className="w-5 h-5 stroke-[2.8] text-black" />
+        ) : (
+          <>
+            <Bot className="w-5 h-5 stroke-[2.2]" />
+            {/* Glowing pulse indicator when closed */}
+            <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-yellow-500 border border-black"></span>
+            </span>
+          </>
+        )}
+      </button>
     </div>
   );
 }

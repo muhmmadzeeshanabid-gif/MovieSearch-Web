@@ -1,3 +1,4 @@
+import cinema from "@/styles/HomeCinema.module.css";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { Search } from "lucide-react";
@@ -149,6 +150,7 @@ export default function HomePage() {
       }
     } catch (e) {}
   }, []);
+  const [animeRows, setAnimeRows] = useState([]);
   const [nowPlaying, setNowPlaying] = useState([]);
   const [trendingMovies, setTrendingMovies] = useState([]);
   const [trendingTV, setTrendingTV] = useState([]);
@@ -186,6 +188,30 @@ export default function HomePage() {
   }, [router.query.search, router.isReady]);
 
   // Load section rows for landing page using Promise.allSettled
+  useEffect(() => {
+    if (!isDefaultLanding || !router.isReady) return;
+    let cancelled = false;
+    const today = new Date();
+    const weekAgo = new Date(today.getTime() - 7 * 86400000);
+    const catalog = [
+      ["Trending Anime", "#ec88b0", { "first_air_date.gte": new Date(today.getFullYear() - 1, today.getMonth(), 1).toISOString().slice(0, 10), "first_air_date.lte": today.toISOString().slice(0, 10) }],
+      ["Airing Now: New Anime Episodes", "#41c7ad", { "air_date.gte": weekAgo.toISOString().slice(0, 10), "air_date.lte": today.toISOString().slice(0, 10) }],
+      ["Most Popular Anime", "#f6b542", {}],
+    ];
+    Promise.allSettled(catalog.map(([, , params]) =>
+      discoverTV({ with_genres: 16, with_original_language: "ja", ...params })
+    )).then(results => {
+      if (cancelled) return;
+      setAnimeRows(results.flatMap((result, i) => {
+        const items = result.status === "fulfilled" ? result.value?.results : null;
+        if (!items?.length) return [];
+        const [title, color] = catalog[i];
+        return [{ title, color, items: items.map(item => ({ ...item, media_type: "tv" })) }];
+      }));
+    });
+    return () => { cancelled = true; };
+  }, [isDefaultLanding, router.isReady]);
+
   useEffect(() => {
     if (isDefaultLanding && router.isReady) {
       setLoading(true);
@@ -368,7 +394,7 @@ export default function HomePage() {
   const displayHeroList = heroItems.length > 0 ? heroItems : FALLBACK_HERO_MOVIES;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-body transition-colors duration-200">
+    <div className={`min-h-screen bg-background text-foreground flex flex-col transition-colors duration-200 ${isDefaultLanding ? cinema.home : "font-body"}`}>
       <Navbar />
 
       <TrailerModal
@@ -387,7 +413,7 @@ export default function HomePage() {
           // ----------------------------------------------------
           <main className="w-full min-w-0">
             {/* 1. Edge-to-Edge Hero Spotlight Container without side borders */}
-            <div className="w-full px-0 pt-0">
+            <div className={cinema.hero}>
               <HeroBanner
                 featuredList={displayHeroList}
                 movie={displayHeroList[0]}
@@ -397,92 +423,121 @@ export default function HomePage() {
             </div>
 
             {/* Content Rows inside Centered Container */}
-            <div className="container mx-auto px-4 space-y-8 pb-8">
+            <div className={cinema.rows}>
               {/* 2. Providers Row */}
               <ProvidersRow />
 
               {/* 3. Continue Watching */}
-              <ContinueWatchingRow onSeeAll={() => router.push("/favorites")} />
+              <div style={{ "--accent": "#5ec3a2" }}>
+                <ContinueWatchingRow onSeeAll={() => router.push("/favorites")} />
+              </div>
 
               {/* 4. Now Playing */}
-              <MediaCarouselRow
-                title="Now Playing"
-                items={nowPlaying}
-                loading={loading}
-                onSeeAll={() => router.push("/filter?type=movie")}
-              />
+              <div style={{ "--accent": "#ff8369" }}>
+                <MediaCarouselRow
+                  title="Now Playing"
+                  items={nowPlaying}
+                  loading={loading}
+                  onSeeAll={() => router.push("/filter?type=movie")}
+                />
+              </div>
 
               {/* 5. Trending Movies */}
-              <MediaCarouselRow
-                title="Trending Movies"
-                items={trendingMovies}
-                loading={loading}
-                onSeeAll={() => router.push("/filter?type=movie")}
-              />
+              <div style={{ "--accent": "#769afa" }}>
+                <MediaCarouselRow
+                  title="Trending Movies"
+                  items={trendingMovies}
+                  loading={loading}
+                  onSeeAll={() => router.push("/filter?type=movie")}
+                />
+              </div>
 
               {/* 6. Trending TV Shows */}
-              <MediaCarouselRow
-                title="Trending TV Shows"
-                items={trendingTV}
-                loading={loading}
-                onSeeAll={() => router.push("/filter?type=tv")}
-              />
+              <div style={{ "--accent": "#c887eb" }}>
+                <MediaCarouselRow
+                  title="Trending TV Shows"
+                  items={trendingTV}
+                  loading={loading}
+                  onSeeAll={() => router.push("/filter?type=tv")}
+                />
+              </div>
+
+              {animeRows.map(({ title, color, items }) => (
+                <div key={title} style={{ "--accent": color }}>
+                  <MediaCarouselRow title={title} items={items}
+                    onSeeAll={() => router.push("/filter?type=tv&genre=16")} />
+                </div>
+              ))}
 
               {/* 7. Netflix Originals */}
-              <MediaCarouselRow
-                title="Netflix Originals"
-                items={netflixShows}
-                loading={loading}
-                onSeeAll={() => router.push("/filter?type=tv")}
-              />
+              <div style={{ "--accent": "#ef6268" }}>
+                <MediaCarouselRow
+                  title="Netflix Originals"
+                  items={netflixShows}
+                  loading={loading}
+                  onSeeAll={() => router.push("/filter?type=tv")}
+                />
+              </div>
 
               {/* 8. Amazon Prime Shows */}
-              <MediaCarouselRow
-                title="Amazon Prime Shows"
-                items={amazonShows}
-                loading={loading}
-                onSeeAll={() => router.push("/filter?type=tv")}
-              />
+              <div style={{ "--accent": "#52cf89" }}>
+                <MediaCarouselRow
+                  title="Amazon Prime Shows"
+                  items={amazonShows}
+                  loading={loading}
+                  onSeeAll={() => router.push("/filter?type=tv")}
+                />
+              </div>
 
               {/* 9. Apple TV+ Shows */}
-              <MediaCarouselRow
-                title="Apple TV+ Shows"
-                items={appleShows}
-                loading={loading}
-                onSeeAll={() => router.push("/filter?type=tv")}
-              />
+              <div style={{ "--accent": "#ff924a" }}>
+                <MediaCarouselRow
+                  title="Apple TV+ Shows"
+                  items={appleShows}
+                  loading={loading}
+                  onSeeAll={() => router.push("/filter?type=tv")}
+                />
+              </div>
 
               {/* 10. Disney+ Shows */}
-              <MediaCarouselRow
-                title="Disney+ Shows"
-                items={disneyShows}
-                loading={loading}
-                onSeeAll={() => router.push("/filter?type=tv")}
-              />
+              <div style={{ "--accent": "#fac751" }}>
+                <MediaCarouselRow
+                  title="Disney+ Shows"
+                  items={disneyShows}
+                  loading={loading}
+                  onSeeAll={() => router.push("/filter?type=tv")}
+                />
+              </div>
 
               {/* 11. Indian Movies */}
-              <MediaCarouselRow
-                title="Indian Movies"
-                items={indianMovies}
-                loading={loading}
-                onSeeAll={() => router.push("/filter?type=movie")}
-              />
+              <div style={{ "--accent": "#e27caa" }}>
+                <MediaCarouselRow
+                  title="Indian Movies"
+                  items={indianMovies}
+                  loading={loading}
+                  onSeeAll={() => router.push("/filter?type=movie")}
+                />
+              </div>
 
               {/* 12. Peacock TV Shows */}
-              <MediaCarouselRow
-                title="Peacock TV Shows"
-                items={peacockShows}
-                loading={loading}
-                onSeeAll={() => router.push("/filter?type=tv")}
-              />
+              <div style={{ "--accent": "#6199e5" }}>
+                <MediaCarouselRow
+                  title="Peacock TV Shows"
+                  items={peacockShows}
+                  loading={loading}
+                  onSeeAll={() => router.push("/filter?type=tv")}
+                />
+              </div>
 
               {/* 13. Max Shows */}
-              <MediaCarouselRow
-                title="Max Shows"
-                items={maxShows}
-                loading={loading}
-                onSeeAll={() => router.push("/filter?type=tv")}
-              />
+              <div style={{ "--accent": "#e9ad55" }}>
+                <MediaCarouselRow
+                  title="Max Shows"
+                  items={maxShows}
+                  loading={loading}
+                  onSeeAll={() => router.push("/filter?type=tv")}
+                />
+              </div>
             </div>
           </main>
         ) : (

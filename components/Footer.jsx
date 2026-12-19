@@ -123,7 +123,7 @@ export default function Footer() {
         {/* Bottom Disclaimer Paragraphs */}
         <div className="text-center space-y-3 max-w-4xl mx-auto pt-2">
           <p className="text-xs sm:text-sm font-bold text-yellow-400 leading-relaxed drop-shadow-md">
-            zeebox.to is top free streaming website, where you watch movies online free without registration required. With a big database and great features, we&apos;re confident zeebox.to is the best free movies streaming platform!
+            Explore movies, TV series and anime on ZEEBOX. Save your favorites and pick up where you left off.
           </p>
 
           <p className="text-[11px] sm:text-xs text-zinc-100 leading-relaxed font-semibold drop-shadow">

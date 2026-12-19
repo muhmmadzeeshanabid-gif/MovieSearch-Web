@@ -28,11 +28,39 @@ import { useDebounce } from "@/hooks/useDebounce";
 
 const SPOTLIGHT = [
   {
+    "id": 1003596,
+    "title": "Avengers: Doomsday",
+    "overview": "Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered.",
+    "poster_path": "/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
+    "vote_average": 6.7,
+    "release_date": "2026-12-15",
+    "genre_ids": [
+      878,
+      28,
+      12
+    ],
+    "backdrop_path": "/tXNt66khUBZcusc22INKCeGRr4l.jpg",
+    "logo": "ggTGX5lMwzoSbm2WmlAFBK0EQdO.png"
+  },
+  {
+    "id": 1170608,
+    "title": "Dune: Part Three",
+    "overview": "Nearly two decades after he seized control of the Imperium, Paul Atreides is now a ruthless Emperor, and must face the consequences of his reign as old allies return, terrifying new threats emerge, and betrayal lurks in every shadow. Haunted by visions of Imperial collapse and the reappearance of his long-lost love, Paul is drawn into a sweeping conspiracy, with Chani at the heart of its unfolding mystery. As enemies close in, Paul must confront the true cost of power and the fate of those he loves the most.",
+    "poster_path": "/d43fvHQsIMa4kpyhKXw0haEJIvI.jpg",
+    "vote_average": 7.3,
+    "release_date": "2026-12-15",
+    "genre_ids": [
+      878,
+      12
+    ],
+    "backdrop_path": "/Ab0xvjvnZIbqKUItfX08jf1qH17.jpg",
+    "logo": "oMAcqZReIpMm5SIH02bNuIdyIU0.png"
+  },
+  {
     "id": 940009,
     "title": "Ray Gunn",
-    "backdrop_path": "/hhBoWDKmq9u8V2qi0Rtm3XGiydn.jpg",
-    "poster_path": "/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg",
     "overview": "In Metropia, a gigantic city in an alternate future as seen from 1939, private eye Raymond Gunn is drawn into a case involving aliens, murder and a multimedia star named Venus Nova.",
+    "poster_path": "/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg",
     "vote_average": 8,
     "release_date": "2026-12-02",
     "genre_ids": [
@@ -40,61 +68,79 @@ const SPOTLIGHT = [
       878,
       80,
       9648
-    ]
+    ],
+    "backdrop_path": "/hhBoWDKmq9u8V2qi0Rtm3XGiydn.jpg",
+    "logo": "eddnqbuR4wCD8qLwHbtuDIgoCTE.png"
   },
   {
-    "id": 1400940,
-    "title": "Clayface",
-    "backdrop_path": "/egKlexikp6Gty2xgd7TacPnS3oF.jpg",
-    "poster_path": "/9l1NuFjel2j89hiuiJbsxfblqjy.jpg",
-    "overview": "Matt Hagen's meteoric rise from Gotham street kid to Hollywood leading man is tragically cut short when a local crime boss's actions leave him horribly disfigured. Abandoned by his team and with nothing left, Matt seeks out a cutting edge treatment that miraculously returns him to his former self… but also unexpectedly affects his grip on reality, spiraling him down a destructive path of all-consuming revenge.",
-    "vote_average": 7.7,
-    "release_date": "2026-10-19",
+    "id": 296244,
+    "title": "Frisco King",
+    "overview": "New Orleans gangster Russell Lee Washington Jr. lands in Frisco, Texas, where he transforms small hustles into big business, with the help of an ambitious protégé, a loyal driver, and a growing network of eccentric partners.",
+    "poster_path": "/9wNdTWthGpTZZaOBKlO07pK77pU.jpg",
+    "vote_average": 8.8,
+    "first_air_date": "2026-12-18",
     "genre_ids": [
-      27,
-      53,
-      878
-    ]
+      80,
+      18,
+      35
+    ],
+    "backdrop_path": "/6MG430e13pF7hGfI2ke0Luw4sP4.jpg",
+    "logo": "dncNg4ZWGOB9QEZql5ew7DfctGf.png"
   },
   {
     "id": 969681,
     "title": "Spider-Man: Brand New Day",
-    "backdrop_path": "/subj7knTn4DeS6KS7qI66EQKe9i.jpg",
-    "poster_path": "/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
     "overview": "Fighting crime full-time as Spider-Man in a world that doesn't remember him—and the pressure of seeing his old friends move on without him—sparks a change in Peter Parker he may not have the power to control. But that transformation might also be the only thing that can stop a shocking new threat to the city and those he loves - a powerful villain no one can even see.",
+    "poster_path": "/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
     "vote_average": 8.41,
     "release_date": "2026-07-29",
     "genre_ids": [
       878,
       28,
       12
-    ]
+    ],
+    "backdrop_path": "/subj7knTn4DeS6KS7qI66EQKe9i.jpg",
+    "logo": "dGMb0iSnNp7UMAHkKX63Kh6AJvy.png"
   },
   {
-    "id": 1515392,
-    "title": "Bad Day",
-    "backdrop_path": "/rjZyftXMGmrMMxvbULQpacqhkSi.jpg",
-    "poster_path": "/73tLeWhmuXxpLvAIkhvy94h5HQ.jpg",
-    "overview": "On one of the worst and wildest days of her life, single mom Joy fights to keep one little promise to her daughter.",
-    "vote_average": 6.118,
-    "release_date": "2026-12-11",
-    "genre_ids": [
-      35
-    ]
+    "id": 1870711,
+    "title": "Avengers: Doomsday World Premiere",
+    "overview": "Heroes from three distinct universes collide at the World Premiere of Marvel Studios' \"Avengers: Doomsday\" in Los Angeles. Join Robert Downey Jr., Chris Evans, Chris Hemsworth, Pedro Pascal, Paul Rudd, Anthony Mackie, Florence Pugh, additional members of the all-star cast, and special guests as they assemble to celebrate the highly anticipated film. Tune in for epic arrivals, big surprises, and special moments that Marvel fans will be talking about as the Countdown to Doomsday continues.",
+    "poster_path": "/fayItKZbAVYe5hU0K3nza6RcKHO.jpg",
+    "vote_average": 6.4,
+    "release_date": "2026-12-14",
+    "genre_ids": [],
+    "backdrop_path": "/yFTlywWh3qYy3HiFajlKfUUJUWw.jpg",
+    "logo": "oIbOUoGt1XCYaBB3gDswKVkuwsg.png"
   },
   {
-    "id": 1623160,
-    "title": "Proxies",
-    "backdrop_path": "/o8lwVSOsDpSrnxPi3C10lx1bPj3.jpg",
-    "poster_path": "/3WZXLIvgxsz2S9DcGEgsg4mYa5l.jpg",
-    "overview": "A man walks into a police station with a confession, but soon reveals a larger scheme that sets off a twisted game connected to an impossible murder.",
-    "vote_average": 7.928,
-    "release_date": "2026-12-11",
+    "id": 1417487,
+    "title": "Chor Nikal Ke Bhaga 2",
+    "overview": "Cornered and on the run, master thief Neha faces vengeful enemies who blackmail her into pulling off an impossible cruise heist: swiping a royal crown.",
+    "poster_path": "/9SmqfBuxlnybVeeV0IziY4N2rCv.jpg",
+    "vote_average": 2.944,
+    "release_date": "2026-12-16",
     "genre_ids": [
-      9648,
-      53,
-      80
-    ]
+      28,
+      18
+    ],
+    "backdrop_path": "/hflmFzOxsxxBrHifrGfMiohqJEw.jpg",
+    "logo": "qbgah22eJuf1OdF5WUSnWGFPpxK.png"
+  },
+  {
+    "id": 259909,
+    "title": "Dexter: Resurrection",
+    "overview": "Set 10 weeks after Dexter: New Blood, Dexter Morgan chases a missing Harrison to New York City, where Captain Angel Batista is hot on their trail from way down in Miami.",
+    "poster_path": "/o2Oyi3boT100bY5kCP4MBiTeetO.jpg",
+    "vote_average": 8.5,
+    "first_air_date": "2025-07-13",
+    "genre_ids": [
+      80,
+      18,
+      9648
+    ],
+    "backdrop_path": "/vcpj6rRDS93ImHCLPY8bwBuFGjR.jpg",
+    "logo": "zmSrXguBz56KTnCR7Tvi5vLjjI1.png"
   }
 ];
 const featuredIds = new Set(SPOTLIGHT.map(item => item.id));
@@ -466,7 +512,7 @@ export default function HomePage() {
 
   return (
     <div className={`min-h-screen bg-background text-foreground flex flex-col transition-colors duration-200 ${isDefaultLanding ? cinema.home : "font-body"}`}>
-      <Navbar />
+      <Navbar landing={isDefaultLanding} />
 
       <TrailerModal
         open={trailerState.open}
@@ -485,12 +531,7 @@ export default function HomePage() {
           <main className="w-full min-w-0">
             {/* 1. Edge-to-Edge Hero Spotlight Container without side borders */}
             <div className={cinema.hero}>
-              <HeroBanner
-                featuredList={displayHeroList}
-                movie={displayHeroList[0]}
-                loading={false}
-                onPlayTrailer={(item) => openTrailer(item)}
-              />
+              <HeroBanner featuredList={displayHeroList.slice(0, 10)} />
             </div>
 
             {/* Content Rows inside Centered Container */}

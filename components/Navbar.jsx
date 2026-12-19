@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import {
+  Download,
   Search,
   ChevronDown,
   Play,
@@ -52,7 +53,15 @@ const MENU_ITEMS = [
   { label: "Donate", href: "/favorites", icon: Coins },
 ];
 
-export default function Navbar() {
+export default function Navbar({ landing = false }) {
+  const [install, setInstall] = useState(null);
+  const help = useRef(null);
+  useEffect(() => {
+    if (!landing) return;
+    const capture = e => { e.preventDefault(); setInstall(e); };
+    window.addEventListener("beforeinstallprompt", capture);
+    return () => window.removeEventListener("beforeinstallprompt", capture);
+  }, [landing]);
   const router = useRouter();
   const { user, logout, openLogin } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -165,7 +174,7 @@ export default function Navbar() {
                 type="text"
                 value={searchVal}
                 onChange={(e) => setSearchVal(e.target.value)}
-                placeholder="Search movies, TV series, actors..."
+                aria-label="Search movies, TV series and anime" placeholder={landing ? "Search" : "Search movies, TV series, actors..."}
                 className="w-full bg-transparent border-none text-xs text-foreground placeholder:text-muted-foreground focus:outline-none px-2"
               />
               <button
@@ -212,9 +221,22 @@ export default function Navbar() {
         </div>
 
         {/* Right Section: Grouped Control Icons (Hamburger Menu, Theme Toggle, Profile) */}
-        <div className="flex items-center gap-2 relative">
+        <div className="flex items-center gap-2 relative" data-tools="">
+          {landing && <>
+            <button title="Install app" aria-label="Install app" onClick={async () => {
+              if (!install) return help.current?.showModal();
+              try { await install.prompt(); } catch { help.current?.showModal(); }
+              finally { setInstall(null); }
+            }}><Download /></button>
+            <dialog ref={help} className="m-auto max-w-sm rounded-xl p-6 bg-card text-card-foreground">
+              <h2 className="font-bold">Add ZEEBOX to your device</h2>
+              <p className="my-4 text-sm">Open your browser menu and choose Install app or Add to Home Screen if available. On iPhone, choose Share, then Add to Home Screen.</p>
+              <button onClick={() => help.current.close()} className="px-4 py-2 bg-white text-black rounded-lg">Close</button>
+            </dialog>
+            <Link href="/settings" title="Settings" aria-label="Settings"><Settings /></Link>
+          </>}
           {/* 1. Hamburger Menu Icon Button */}
-          <div className="relative" ref={menuRef}>
+          <div className="relative" data-menu="" ref={menuRef}>
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
@@ -251,7 +273,7 @@ export default function Navbar() {
           {/* 2. Theme Toggle Button */}
           <button
             type="button"
-            onClick={toggleTheme}
+            data-theme-button="" onClick={toggleTheme}
             className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-zinc-100 hover:bg-yellow-500 hover:text-black dark:hover:bg-yellow-500 dark:hover:text-black border border-slate-200 dark:border-white/15 transition-all cursor-pointer shadow-sm"
             title={mounted && theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
           >

@@ -43,7 +43,12 @@ export default function ContinueWatchingRow({ onSeeAll }) {
   };
 
   if (!items || items.length === 0) {
-    return null;
+    return (
+      <section>
+        <h2>Continue Watching</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Start a movie or episode to see it here.</p>
+      </section>
+    );
   }
 
   return (
@@ -91,7 +96,7 @@ export default function ContinueWatchingRow({ onSeeAll }) {
       >
         {items.map((item, index) => {
           const title = item.title || "Untitled";
-          const timeText = formatTimeAgo(item.watchedAt);
+          const timeText = (item.media_type === "tv" ? "S" + item.season + " E" + item.episode + " · " : "") + formatTimeAgo(item.watchedAt);
           const isFav = user && isFavorite ? isFavorite(item.id) : false;
 
           return (

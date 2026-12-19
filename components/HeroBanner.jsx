@@ -67,14 +67,14 @@ export default function HeroBanner({
     prevFeaturedRef.current = featuredList;
   }, [featuredList, activeMovieIndex]);
 
-  // Auto-slide effect every 6 seconds
+  // Auto-slide effect every 12 seconds
   useEffect(() => {
     const listLen = featuredList && Array.isArray(featuredList) ? Math.min(featuredList.length, 10) : 0;
-    if (listLen <= 1 || isPaused) return;
+    if (listLen <= 1 || isPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const timer = setInterval(() => {
       setActiveMovieIndex((prev) => (prev + 1) % listLen);
-    }, 6000);
+    }, 12000);
 
     return () => clearInterval(timer);
   }, [featuredList, isPaused]);
@@ -83,7 +83,7 @@ export default function HeroBanner({
   useEffect(() => {
     if (thumbnailScrollRef.current && thumbnailScrollRef.current.children) {
       const children = thumbnailScrollRef.current.children;
-      const activeElement = children[activeMovieIndex];
+      const activeElement = children[activeMovieIndex === 0 ? 0 : activeMovieIndex - 1];
       if (activeElement) {
         const container = thumbnailScrollRef.current;
         const elementLeft = activeElement.offsetLeft || 0;
@@ -153,7 +153,13 @@ export default function HeroBanner({
         {/* Hero Metadata & Action Buttons */}
         <div className="absolute top-0 left-0 bottom-28 sm:bottom-32 md:bottom-36 p-6 sm:p-10 md:p-14 flex flex-col justify-end max-w-3xl space-y-3.5 z-10">
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-none filter drop-shadow-xl uppercase">
-            {currentMovie?.title || currentMovie?.name}
+            {currentMovie?.id === 940009 ? (
+              <img src="https://image.tmdb.org/t/p/w500/eddnqbuR4wCD8qLwHbtuDIgoCTE.png"
+                alt="Ray Gunn" fetchPriority="high"
+                onError={e => { e.currentTarget.hidden = true; e.currentTarget.nextElementSibling.hidden = false; }}
+              />
+            ) : currentMovie?.title || currentMovie?.name}
+            {currentMovie?.id === 940009 && <span hidden>Ray Gunn</span>}
           </h1>
 
           <div className="flex items-center gap-3 text-xs sm:text-sm font-semibold text-zinc-300 drop-shadow">
@@ -174,7 +180,7 @@ export default function HeroBanner({
 
           <div className="flex items-center gap-3 pt-2">
             <Link
-              href={movieUrl}
+              href={movieUrl + "&play=true"}
               className="flex items-center justify-center gap-2 px-6 py-2.5 bg-white hover:bg-zinc-200 text-black rounded-xl font-black text-xs sm:text-sm transition-all shadow-xl hover:scale-105 cursor-pointer"
             >
               <Play className="h-4 w-4 fill-black text-black" />
@@ -204,7 +210,8 @@ export default function HeroBanner({
             ref={thumbnailScrollRef}
             className="flex items-center gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth py-3"
           >
-            {featuredList.slice(0, 10).map((item, idx) => {
+            {[...featuredList.slice(1, 10), featuredList[0]].map((item, position) => {
+              const idx = (position + 1) % Math.min(featuredList.length, 10);
               if (!item) return null;
               const isActive = idx === activeMovieIndex;
               const itemThumb = backdropUrl(item.backdrop_path, "w780") || posterUrl(item.poster_path, "w500");

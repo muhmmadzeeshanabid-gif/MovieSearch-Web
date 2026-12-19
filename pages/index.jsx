@@ -26,6 +26,79 @@ import {
 } from "@/lib/tmdb";
 import { useDebounce } from "@/hooks/useDebounce";
 
+const SPOTLIGHT = [
+  {
+    "id": 940009,
+    "title": "Ray Gunn",
+    "backdrop_path": "/hhBoWDKmq9u8V2qi0Rtm3XGiydn.jpg",
+    "poster_path": "/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg",
+    "overview": "In Metropia, a gigantic city in an alternate future as seen from 1939, private eye Raymond Gunn is drawn into a case involving aliens, murder and a multimedia star named Venus Nova.",
+    "vote_average": 8,
+    "release_date": "2026-12-02",
+    "genre_ids": [
+      16,
+      878,
+      80,
+      9648
+    ]
+  },
+  {
+    "id": 1400940,
+    "title": "Clayface",
+    "backdrop_path": "/egKlexikp6Gty2xgd7TacPnS3oF.jpg",
+    "poster_path": "/9l1NuFjel2j89hiuiJbsxfblqjy.jpg",
+    "overview": "Matt Hagen's meteoric rise from Gotham street kid to Hollywood leading man is tragically cut short when a local crime boss's actions leave him horribly disfigured. Abandoned by his team and with nothing left, Matt seeks out a cutting edge treatment that miraculously returns him to his former self… but also unexpectedly affects his grip on reality, spiraling him down a destructive path of all-consuming revenge.",
+    "vote_average": 7.7,
+    "release_date": "2026-10-19",
+    "genre_ids": [
+      27,
+      53,
+      878
+    ]
+  },
+  {
+    "id": 969681,
+    "title": "Spider-Man: Brand New Day",
+    "backdrop_path": "/subj7knTn4DeS6KS7qI66EQKe9i.jpg",
+    "poster_path": "/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
+    "overview": "Fighting crime full-time as Spider-Man in a world that doesn't remember him—and the pressure of seeing his old friends move on without him—sparks a change in Peter Parker he may not have the power to control. But that transformation might also be the only thing that can stop a shocking new threat to the city and those he loves - a powerful villain no one can even see.",
+    "vote_average": 8.41,
+    "release_date": "2026-07-29",
+    "genre_ids": [
+      878,
+      28,
+      12
+    ]
+  },
+  {
+    "id": 1515392,
+    "title": "Bad Day",
+    "backdrop_path": "/rjZyftXMGmrMMxvbULQpacqhkSi.jpg",
+    "poster_path": "/73tLeWhmuXxpLvAIkhvy94h5HQ.jpg",
+    "overview": "On one of the worst and wildest days of her life, single mom Joy fights to keep one little promise to her daughter.",
+    "vote_average": 6.118,
+    "release_date": "2026-12-11",
+    "genre_ids": [
+      35
+    ]
+  },
+  {
+    "id": 1623160,
+    "title": "Proxies",
+    "backdrop_path": "/o8lwVSOsDpSrnxPi3C10lx1bPj3.jpg",
+    "poster_path": "/3WZXLIvgxsz2S9DcGEgsg4mYa5l.jpg",
+    "overview": "A man walks into a police station with a confession, but soon reveals a larger scheme that sets off a twisted game connected to an impossible murder.",
+    "vote_average": 7.928,
+    "release_date": "2026-12-11",
+    "genre_ids": [
+      9648,
+      53,
+      80
+    ]
+  }
+];
+const featuredIds = new Set(SPOTLIGHT.map(item => item.id));
+
 const FALLBACK_HERO_MOVIES = [
   {
     id: 1081003,
@@ -131,7 +204,6 @@ export default function HomePage() {
 
   // Sections State for Home Landing Page
   const [heroItems, setHeroItems] = useState(FALLBACK_HERO_MOVIES);
-  const [continueWatching, setContinueWatching] = useState([]);
 
   // Hydrate hero items from session cache after client hydration to prevent React hydration mismatch
   useEffect(() => {
@@ -254,7 +326,6 @@ export default function HomePage() {
               } catch (e) {}
             }
             setHeroItems(top10);
-            setContinueWatching(trendingRes.slice(10, 16));
             setTrendingMovies(trendingRes);
           } else {
             setHeroItems(FALLBACK_HERO_MOVIES);
@@ -391,7 +462,7 @@ export default function HomePage() {
     return titleParts.join(" ");
   };
 
-  const displayHeroList = heroItems.length > 0 ? heroItems : FALLBACK_HERO_MOVIES;
+  const displayHeroList = [...SPOTLIGHT, ...heroItems.filter(item => item && !featuredIds.has(item.id))];
 
   return (
     <div className={`min-h-screen bg-background text-foreground flex flex-col transition-colors duration-200 ${isDefaultLanding ? cinema.home : "font-body"}`}>
@@ -428,12 +499,12 @@ export default function HomePage() {
               <ProvidersRow />
 
               {/* 3. Continue Watching */}
-              <div style={{ "--accent": "#5ec3a2" }}>
+              <div style={{ "--row-accent": "#5ec3a2" }}>
                 <ContinueWatchingRow onSeeAll={() => router.push("/favorites")} />
               </div>
 
               {/* 4. Now Playing */}
-              <div style={{ "--accent": "#ff8369" }}>
+              <div style={{ "--row-accent": "#ff8369" }}>
                 <MediaCarouselRow
                   title="Now Playing"
                   items={nowPlaying}
@@ -443,7 +514,7 @@ export default function HomePage() {
               </div>
 
               {/* 5. Trending Movies */}
-              <div style={{ "--accent": "#769afa" }}>
+              <div style={{ "--row-accent": "#769afa" }}>
                 <MediaCarouselRow
                   title="Trending Movies"
                   items={trendingMovies}
@@ -453,7 +524,7 @@ export default function HomePage() {
               </div>
 
               {/* 6. Trending TV Shows */}
-              <div style={{ "--accent": "#c887eb" }}>
+              <div style={{ "--row-accent": "#c887eb" }}>
                 <MediaCarouselRow
                   title="Trending TV Shows"
                   items={trendingTV}
@@ -463,14 +534,14 @@ export default function HomePage() {
               </div>
 
               {animeRows.map(({ title, color, items }) => (
-                <div key={title} style={{ "--accent": color }}>
+                <div key={title} style={{ "--row-accent": color }}>
                   <MediaCarouselRow title={title} items={items}
                     onSeeAll={() => router.push("/filter?type=tv&genre=16")} />
                 </div>
               ))}
 
               {/* 7. Netflix Originals */}
-              <div style={{ "--accent": "#ef6268" }}>
+              <div style={{ "--row-accent": "#ef6268" }}>
                 <MediaCarouselRow
                   title="Netflix Originals"
                   items={netflixShows}
@@ -480,7 +551,7 @@ export default function HomePage() {
               </div>
 
               {/* 8. Amazon Prime Shows */}
-              <div style={{ "--accent": "#52cf89" }}>
+              <div style={{ "--row-accent": "#52cf89" }}>
                 <MediaCarouselRow
                   title="Amazon Prime Shows"
                   items={amazonShows}
@@ -490,7 +561,7 @@ export default function HomePage() {
               </div>
 
               {/* 9. Apple TV+ Shows */}
-              <div style={{ "--accent": "#ff924a" }}>
+              <div style={{ "--row-accent": "#ff924a" }}>
                 <MediaCarouselRow
                   title="Apple TV+ Shows"
                   items={appleShows}
@@ -500,7 +571,7 @@ export default function HomePage() {
               </div>
 
               {/* 10. Disney+ Shows */}
-              <div style={{ "--accent": "#fac751" }}>
+              <div style={{ "--row-accent": "#fac751" }}>
                 <MediaCarouselRow
                   title="Disney+ Shows"
                   items={disneyShows}
@@ -510,7 +581,7 @@ export default function HomePage() {
               </div>
 
               {/* 11. Indian Movies */}
-              <div style={{ "--accent": "#e27caa" }}>
+              <div style={{ "--row-accent": "#e27caa" }}>
                 <MediaCarouselRow
                   title="Indian Movies"
                   items={indianMovies}
@@ -520,7 +591,7 @@ export default function HomePage() {
               </div>
 
               {/* 12. Peacock TV Shows */}
-              <div style={{ "--accent": "#6199e5" }}>
+              <div style={{ "--row-accent": "#6199e5" }}>
                 <MediaCarouselRow
                   title="Peacock TV Shows"
                   items={peacockShows}
@@ -530,7 +601,7 @@ export default function HomePage() {
               </div>
 
               {/* 13. Max Shows */}
-              <div style={{ "--accent": "#e9ad55" }}>
+              <div style={{ "--row-accent": "#e9ad55" }}>
                 <MediaCarouselRow
                   title="Max Shows"
                   items={maxShows}

@@ -137,6 +137,7 @@ export default function ProvidersRow() {
           <div
             key={provider.id}
             title={provider.name}
+            style={{ "--provider-art": "url(" + provider.logoUrl + ")" }}
             className="group relative w-[calc((100%-1rem)/3.2)] min-w-[85px] xs:w-28 sm:w-32 py-3 px-2 shrink-0 flex flex-col items-center justify-center gap-2 rounded-2xl bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 hover:border-yellow-500/80 hover:bg-slate-200 dark:hover:bg-white/10 hover:shadow-xl hover:shadow-yellow-500/10 hover:scale-105 transition-all duration-200 cursor-pointer"
           >
             {/* Top Official Real Brand Logo Badge */}

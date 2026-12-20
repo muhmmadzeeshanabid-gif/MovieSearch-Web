@@ -119,7 +119,7 @@ export default function MovieDetailPage() {
   const { user, openLogin } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
-  const [activeServer, setActiveServer] = useState("stellar");
+  const [activeServer, setActiveServer] = useState("nxsha");
   const [serverModalOpen, setServerModalOpen] = useState(false);
   const [useNativePlayer, setUseNativePlayer] = useState(false);
   const [nativeStreamUrl, setNativeStreamUrl] = useState("");
@@ -285,7 +285,7 @@ export default function MovieDetailPage() {
     return seasonEpisodes.find((ep) => ep.episode_number === selectedEpisode) || seasonEpisodes[0];
   }, [seasonEpisodes, selectedEpisode]);
 
-  const availableLanguages = ["Hindi", "English", "Tamil", "Telugu", "Urdu", "Spanish", "French"];
+  const availableLanguages = activeServer === "nxsha" ? ["Hindi", "English", "Tamil", "Telugu"] : ["Hindi", "English", "Tamil", "Telugu", "Urdu", "Spanish", "French"];
 
   const watchingTitle = useMemo(() => {
     if (!movie) return "";
@@ -719,7 +719,7 @@ export default function MovieDetailPage() {
                     <ChevronDown className={`h-3 w-3 transition-transform ${serverModalOpen ? "rotate-180" : ""}`} />
                   </button>
 
-                  {activeServer === "videasy" ? (
+                  {(activeServer === "nxsha" || activeServer === "videasy") ? (
                   <div className="relative">
                     <button
                       type="button"
@@ -767,6 +767,11 @@ export default function MovieDetailPage() {
                   ) : <span className="text-xs text-zinc-300">Audio in player</span>}
                 </div>
               </div>
+              {activeServer === "nxsha" && (
+                <p className="px-3 py-2 text-xs text-zinc-300 sm:px-5">
+                  Check Audio → हिन्दी in the player. Dubs vary by title. If the video stalls, switch servers above.
+                </p>
+              )}
               {activeServer === "stellar" && (
                 <p className="px-3 py-2 text-xs text-zinc-300 sm:px-5">
                   Choose a Multi-audio source in the player for Hindi or English when available. If playback fails, switch servers above.
@@ -799,6 +804,7 @@ export default function MovieDetailPage() {
                         open={serverModalOpen}
                         activeServer={activeServer}
                         onSelectServer={(srvId) => {
+                          if (srvId === "nxsha" && !["Hindi", "English", "Tamil", "Telugu"].includes(selectedLanguage)) setSelectedLanguage("Hindi");
                           setActiveServer(srvId);
                           setServerModalOpen(false);
                         }}
@@ -817,7 +823,8 @@ export default function MovieDetailPage() {
                   className="absolute inset-0 h-full w-full border-0 z-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                   allowFullScreen
-                  referrerPolicy={activeServer === "stellar" ? "strict-origin-when-cross-origin" : "no-referrer"}
+                  sandbox={activeServer === "nxsha" ? "allow-scripts allow-same-origin allow-presentation" : undefined}
+                  referrerPolicy={["stellar", "nxsha"].includes(activeServer) ? "strict-origin-when-cross-origin" : "no-referrer"}
                 />
               </div>
 
@@ -904,7 +911,7 @@ export default function MovieDetailPage() {
                       <span className="hidden sm:inline">{favorite ? "In Watchlist" : "Watchlist"}</span>
                     </button>
 
-                    {activeServer !== "stellar" && <a
+                    {!["stellar", "nxsha"].includes(activeServer) && <a
                       href={autoplayUrl}
                       target="_blank"
                       rel="noopener noreferrer"

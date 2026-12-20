@@ -23,7 +23,7 @@ export default function ServerSelectorModal({
           className="w-full mt-1.5 rounded-2xl border border-white/20 bg-[#0b0c13] p-2.5 sm:p-3.5 shadow-2xl shadow-black/95 flex flex-col z-50 pointer-events-auto"
         >
           
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5 max-h-[65vh] overflow-y-auto no-scrollbar p-0.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5 max-h-[65vh] overflow-y-auto no-scrollbar p-0.5">
             {SERVERS_LIST.map((server) => {
               const isSelected = activeServer === server.id;
 

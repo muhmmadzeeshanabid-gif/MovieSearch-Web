@@ -3,14 +3,14 @@
   background:#000; color:white; font-family:ui-sans-serif,system-ui,sans-serif;
 }
 :global(html[data-theme=light]) .home {background:#fff;color:#121212}
-.home>header {position:absolute; z-index:100; top:0; padding-top:20px; background:transparent; color:white; border:0; box-shadow:none; backdrop-filter:none}
-.home>header>div:first-child,.details,.dock,.rows,main:has(.home)+footer>div:nth-child(2) {width:100%;max-width:var(--limit,1440px);margin:auto;padding-inline:var(--pad,32px)}
-.home>header>div:first-child {padding-block:0;gap:0}
+.home header {position:absolute; z-index:100; top:0; padding-top:20px; background:transparent; color:white; border:0; box-shadow:none; backdrop-filter:none}
+.home header>div:first-child,.details,.dock,.rows,main:has(.home)+footer>div:nth-child(2) {width:100%;max-width:var(--limit,1440px);margin:auto;padding-inline:var(--pad,32px)}
+.home header>div:first-child {padding-block:0;gap:0}
 .home header a[href="/"]:first-child,main:has(.home)+footer a[href="/"] {gap:0;display:flex;width:150px;height:40px;align-items:center}
 .home header a[href="/"]:first-child span,main:has(.home)+footer a[href="/"] span {padding:0;transform:none;font:1000 35px/1.05 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-1px;color:#ff5639;text-shadow:0 1px 9px #ff6c191f;-webkit-text-stroke:1px;background:none;box-shadow:none;border:0;margin:0}
 .home header a[href="/"]:first-child>span:last-child,main:has(.home)+footer a[href="/"]>span:last-child {color:#ffa216}
-.home>header>div>div:nth-child(2) {max-width:450px}
-.home>header>div>div:nth-child(2)>div:first-child {height:40px;padding:0 8px;gap:0;border:none;border-radius:24px;background:#0008;color:white}
+.home header>div>div:nth-child(2) {max-width:450px}
+.home header>div>div:nth-child(2)>div:first-child {height:40px;padding:0 8px;gap:0;border:none;border-radius:24px;background:#0008;color:white}
 .home header a[href="/filter"][title] {background:black;color:#d1d5db;font:400 14px/20px system-ui;padding:4px 8px;gap:8px;border-radius:12px}
 .home header form {padding:0}
 .home header form input {font:400 14px/20px system-ui;color:white}
@@ -92,15 +92,15 @@
 .rows :global(.group) > div:has(> h3) { display: none; }
 .rows :global(.group) > div:has(> a[aria-label]) { border: none; border-radius: 5px; }
 .rows :global(.group) > div:global(.bottom-0) { background: #245fe9; color: white; }
-.rows > section:first-child > div:last-child > div {
+.rows > section:first-child > div:last-child > a {
   width: 8.45%;
   aspect-ratio: 1;
   padding: 1.4%;
   border-radius: 14%;
   overflow: hidden;
 }
-.rows > section:first-child > div:last-child > div > div { width: 100%; height: 100%; border: none; }
-.rows > section:first-child > div:last-child > div > span { display: none; }
+.rows > section:first-child > div:last-child > a > div { width: 100%; height: 100%; border: none; }
+.rows > section:first-child > div:last-child > a > span { display: none; }
 :global(html[data-theme="light"]) .rows h2 { color: color-mix(in srgb,var(--row-accent,#50cfda) 55%, black); }
 :global(html[data-theme="light"]) .rows h2 + * { color: #174ba6; }
 
@@ -118,7 +118,7 @@ main:has(.home)+footer p {font-size:13px;color:#bbb;font-weight:400}
 @media(min-width:1440px){.home{--count:5}}
 @media(max-width:1279px){.home{--rail:128px}.details{bottom:max(20%,90px)}}
 @media(max-width:1023px){
- .home{--pad:24px;--count:3}.home>header>div>div:nth-child(2){max-width:288px}
+ .home{--pad:24px;--count:3}.home header>div>div:nth-child(2){max-width:288px}
  .rows{--tile:20%;--gap:8px}.rows>section:first-child>div:last-child>div{width:12%}
 }
 @media(max-width:767px){

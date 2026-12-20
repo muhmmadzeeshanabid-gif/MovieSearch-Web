@@ -1,3 +1,4 @@
+import { Children } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import MovieCard from "@/components/MovieCard";
-import { discoverFilteredContent, searchMulti } from "@/lib/tmdb";
+import { discoverFilteredContent, searchMulti, discoverMovies, discoverTV, getNowPlaying, getTrending, getTrendingTV } from "@/lib/tmdb";
 
 const GENRES = [
   { id: "", name: "All Genres" },
@@ -61,6 +62,7 @@ const SORT_OPTIONS = [
 // All Networks
 const NETWORKS = [
   { id: "", name: "All Networks" },
+  { id:"3186", name:"Max" },
   { id: "213", name: "Netflix" },
   { id: "49", name: "HBO" },
   { id: "2739", name: "Disney+" },
@@ -108,6 +110,18 @@ const RATINGS = [
   { id: "5.0", name: "★ 5.0+" },
 ];
 
+function FilterChoice({children, value, onChange, "aria-label": label}) {
+  const options=Children.toArray(children);
+  const selected=options.find(option=>String(option.props.value)===String(value)) || options[0];
+  return (
+    <label className="zb-choice">
+      <span aria-hidden="true">{selected?.props.children}</span>
+      <svg width="15" height="15" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" fill="none"/></svg>
+      <select aria-label={label} value={value} onChange={onChange}>{children}</select>
+    </label>
+  );
+}
+
 export default function FilterPage() {
   const router = useRouter();
   const [items, setItems] = useState([]);
@@ -125,66 +139,58 @@ export default function FilterPage() {
   const [country, setCountry] = useState("");
   const [rating, setRating] = useState("");
 
-  // Sync route params on load
+  const [feed,setFeed] = useState("");
+  const [provider,setProvider] = useState("");
+  const [region,setRegion] = useState("US");
   useEffect(() => {
-    if (router.isReady) {
-      if (router.query.type) setType(router.query.type);
-      if (router.query.genre) setGenre(router.query.genre);
-      if (router.query.year) setYear(router.query.year);
-      if (router.query.search) setSearchVal(router.query.search);
-    }
-  }, [router.isReady, router.query]);
+    if (!router.isReady) return;
+    const q=router.query;
+    setType(["movie","tv","anime"].includes(q.type)?q.type:"movie");
+    setGenre(q.genre || "");
+    setYear(q.year || "");
+    setSearchVal(q.search || q.q || "");
+    setNetwork(q.network || "");
+    setCountry(q.language || "");
+    setFeed(q.feed || "");
+    setProvider(q.provider || "");
+    setRating(""); setSortBy("popularity.desc");setPage(1);
+  }, [router.isReady,router.asPath]);
 
-  // Fetch filtered content dynamically
   useEffect(() => {
+    if (!router.isReady) return;
+    let stopped=false;
     setLoading(true);
-    if (searchVal.trim()) {
-      searchMulti(searchVal.trim(), page)
-        .then((data) => {
-          const res = (data.results || []).map((item) => ({
-            ...item,
-            title: item.title || item.name,
-            release_date: item.release_date || item.first_air_date,
-            media_type: item.media_type || type,
-          }));
-          setItems(res);
-          setTotalPages(Math.min(data.total_pages || 1, 500));
-          setLoading(false);
-        })
-        .catch(() => {
-          setItems([]);
-          setLoading(false);
-        });
-    } else {
-      discoverFilteredContent({
-        media_type: type === "anime" ? "tv" : type,
-        genre: type === "anime" ? "16" : genre,
-        sort_by: sortBy,
-        year,
-        network,
-        vote_average_gte: rating,
-        language: country,
-        page,
-      })
-        .then((data) => {
-          const res = (data.results || []).map((item) => ({
-            ...item,
-            title: item.title || item.name,
-            release_date: item.release_date || item.first_air_date,
-            media_type: type === "anime" ? "tv" : type,
-          }));
-          setItems(res);
-          setTotalPages(Math.min(data.total_pages || 1, 500));
-          setLoading(false);
-        })
-        .catch(() => {
-          setItems([]);
-          setLoading(false);
-        });
-    }
-  }, [type, genre, sortBy, year, network, country, rating, searchVal, page]);
+    const timer=setTimeout(async()=>{
+      try {
+        const query=searchVal.trim();
+        const media=type==="anime"?"tv":type;
+        const plain=!genre && !year && !network && !rating && !country && !provider && type!=="anime" && sortBy==="popularity.desc";
+        const data = query ? await searchMulti(query,page)
+          : plain && feed==="now" && media==="movie" ? await getNowPlaying(page)
+          : plain && feed==="trending" ? await (media==="tv"?getTrendingTV:getTrending)(page)
+           : provider ? await (media==="tv"?discoverTV:discoverMovies)({
+              with_watch_providers:provider,watch_region:region,sort_by:sortBy,page,
+              ...((genre||type==="anime")?{with_genres:type==="anime"?"16":genre}:{}),
+              ...((country||type==="anime")?{with_original_language:type==="anime"?"ja":country}:{}),
+              ...(network&&media==="tv"?{with_networks:network}:{}),
+              ...(rating?{"vote_average.gte":rating}:{}),
+              ...(year?{[media==="tv"?"first_air_date_year":"primary_release_year"]:year}:{})
+            })
+          : await discoverFilteredContent({media_type:media,genre:type==="anime"?"16":genre,
+              sort_by:sortBy,year,network:media==="tv"?network:"",vote_average_gte:rating,
+              language:type==="anime"?"ja":country,page,provider});
+        if (stopped) return;
+        setItems((data.results||[]).filter(m=>m.media_type!=="person").map(item=>({...item,title:item.title||item.name,media_type:item.media_type||media})));
+        setTotalPages(Math.min(data.total_pages||1,500));
+      } catch {
+        if (!stopped) setItems([]);
+      } finally { if(!stopped) setLoading(false); }
+    },searchVal.trim()?250:0);
+    return ()=>{stopped=true;clearTimeout(timer)};
+  },[router.isReady,type,genre,sortBy,year,network,country,rating,searchVal,page,feed,provider,region]);
 
   const handleReset = () => {
+    setProvider("");setFeed("");
     setSearchVal("");
     setType("movie");
     setGenre("");
@@ -199,7 +205,7 @@ export default function FilterPage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col transition-colors duration-200">
       <Head>
-        <title>Filter & Browse Movies & TV Shows | VIDBOX</title>
+        <title>Filter & Browse Movies & TV Shows | ZEEBOX</title>
         <meta
           name="description"
           content="Filter and discover thousands of movies, TV series, and animes by genre, year (1950-2026), rating, country, and networks."
@@ -209,7 +215,7 @@ export default function FilterPage() {
       <Navbar />
 
       <main className="flex-1 container mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {/* Top Search Input */}
+        <h1>{searchVal ? "Search results" : type==="anime"?"Anime":type==="tv"?"TV Shows":"Movies"}</h1>
         <div className="w-full max-w-full">
           <div className="relative flex items-center bg-card border border-border rounded-xl px-4 py-2 shadow-sm focus-within:border-yellow-500 transition-colors">
             <Search className="w-4 h-4 text-muted-foreground mr-3 shrink-0" />
@@ -229,8 +235,11 @@ export default function FilterPage() {
         {/* Filter Controls Row (Horizontally Scrollable so NOTHING gets cut off) */}
         <div className="w-full overflow-x-auto pb-2 scrollbar-thin">
           <div className="flex items-center gap-2.5 min-w-max">
+            {provider && <FilterChoice aria-label="Provider region" value={region} onChange={e=>{setRegion(e.target.value);setPage(1)}}>
+              {["US","PK","IN","GB","CA","AU","DE","AE","FR"].map(code=><option key={code} value={code}>Region · {code}</option>)}
+            </FilterChoice>}
             {/* Type */}
-            <select
+            <FilterChoice aria-label="Media type"
               value={type}
               onChange={(e) => {
                 setType(e.target.value);
@@ -241,10 +250,10 @@ export default function FilterPage() {
               <option value="movie">Type: Movies</option>
               <option value="tv">Type: TV Shows</option>
               <option value="anime">Type: Anime</option>
-            </select>
+            </FilterChoice>
 
             {/* Genre */}
-            <select
+            <FilterChoice aria-label="Genre"
               value={genre}
               onChange={(e) => {
                 setGenre(e.target.value);
@@ -257,10 +266,10 @@ export default function FilterPage() {
                   {g.name}
                 </option>
               ))}
-            </select>
+            </FilterChoice>
 
             {/* Sort By / Popular (Matching User Screenshot 2 Options) */}
-            <select
+            <FilterChoice aria-label="Sort by"
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value);
@@ -273,10 +282,10 @@ export default function FilterPage() {
                   {s.name}
                 </option>
               ))}
-            </select>
+            </FilterChoice>
 
             {/* Year (1950 to 2026) */}
-            <select
+            <FilterChoice aria-label="Year"
               value={year}
               onChange={(e) => {
                 setYear(e.target.value);
@@ -289,10 +298,10 @@ export default function FilterPage() {
                   {y.name}
                 </option>
               ))}
-            </select>
+            </FilterChoice>
 
             {/* Networks */}
-            <select
+            <FilterChoice aria-label="Network"
               value={network}
               onChange={(e) => {
                 setNetwork(e.target.value);
@@ -305,10 +314,10 @@ export default function FilterPage() {
                   {n.name}
                 </option>
               ))}
-            </select>
+            </FilterChoice>
 
             {/* Country / Language */}
-            <select
+            <FilterChoice aria-label="Language"
               value={country}
               onChange={(e) => {
                 setCountry(e.target.value);
@@ -321,10 +330,10 @@ export default function FilterPage() {
                   {l.name}
                 </option>
               ))}
-            </select>
+            </FilterChoice>
 
             {/* Ratings */}
-            <select
+            <FilterChoice aria-label="Rating"
               value={rating}
               onChange={(e) => {
                 setRating(e.target.value);
@@ -337,7 +346,7 @@ export default function FilterPage() {
                   {r.name}
                 </option>
               ))}
-            </select>
+            </FilterChoice>
 
             {/* Reset Button (Red Accent Button) */}
             <button
@@ -353,7 +362,7 @@ export default function FilterPage() {
 
         {/* Content Movie Cards Grid (7-column on desktop matching Screenshot 2) */}
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4 py-8">
+          <div className="zb-grid grid gap-3 sm:gap-4 py-8">
             {Array.from({ length: 21 }).map((_, idx) => (
               <div
                 key={idx}
@@ -362,7 +371,7 @@ export default function FilterPage() {
             ))}
           </div>
         ) : items && items.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4">
+          <div className="zb-grid grid gap-3 sm:gap-4">
             {items.map((item, idx) => (
               <MovieCard key={`${item.id}-${idx}`} movie={item} index={idx} />
             ))}

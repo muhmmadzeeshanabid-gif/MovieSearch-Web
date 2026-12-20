@@ -118,7 +118,7 @@ export default function LoginModal() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="relative w-full max-w-md rounded-2xl bg-white dark:bg-[#12131a] text-zinc-900 dark:text-white p-6 sm:p-8 shadow-2xl z-10 border border-zinc-200 dark:border-white/10"
+          className="zb-login relative w-full max-w-md rounded-2xl bg-white dark:bg-[#12131a] text-zinc-900 dark:text-white p-6 sm:p-8 shadow-2xl z-10 border border-zinc-200 dark:border-white/10"
         >
           {/* Close Button (✕) */}
           <button

@@ -33,20 +33,15 @@ import ChatbotModal from "@/components/ChatbotModal";
 
 // More Menu Items matching User Screenshot 1
 const MORE_CARD_ITEMS = [
-  { label: "4K", href: "/filter?type=4k", icon: Sparkles },
-  { label: "Collection", href: "/favorites", icon: Library },
-  { label: "Live TV", href: "/?type=livetv", icon: Tv },
-  { label: "Live Sports", href: "/?type=sports", icon: Trophy },
+  { label: "Providers", href: "/providers", icon: Library },
+  { label: "Now Playing", href: "/filter?type=movie&feed=now", icon: Sparkles },
+  { label: "Trending", href: "/filter?type=movie&feed=trending", icon: Trophy },
   { label: "Drama", href: "/filter?genre=18", icon: Heart },
-  { label: "Manga", href: "/filter?genre=16", icon: BookOpen },
-  { label: "Radio", href: "/?type=radio", icon: Radio },
-  { label: "Continue Watch", href: "/favorites", icon: Clock },
+  { label: "Continue Watching", href: "/continue", icon: Clock },
+  { label: "Contact", href: "/contact", icon: BookOpen },
   { label: "History", href: "/history", icon: History },
   { label: "Watchlist", href: "/favorites", icon: Bookmark },
-  { label: "FAQs", href: "/favorites", icon: HelpCircle },
-  { label: "Donate", href: "/favorites", icon: Coins },
-  { label: "Android APK", href: "/favorites", icon: Smartphone },
-  { label: "Discord", href: "/favorites", icon: MessageSquare },
+  { label: "FAQs", href: "/faq", icon: HelpCircle },
 ];
 
 export default function MobileBottomNav() {
@@ -234,7 +229,7 @@ export default function MobileBottomNav() {
       )}
 
       {/* Light & Dark Adaptive Fixed Bottom Mobile Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-card/95 text-card-foreground border-t border-border backdrop-blur-xl px-1 py-1.5 text-[10px] font-bold select-none shadow-2xl transition-colors duration-200">
+      <nav className="zb-bottom fixed bottom-0 left-0 right-0 z-40 md:hidden bg-card/95 text-card-foreground border-t border-border backdrop-blur-xl px-1 py-1.5 text-[10px] font-bold select-none shadow-2xl transition-colors duration-200">
         <div className="flex items-center justify-around">
           {/* 1. Home */}
           <Link
@@ -259,7 +254,7 @@ export default function MobileBottomNav() {
 
           {/* 3. Movies */}
           <Link
-            href="/?media_type=movie"
+            href="/filter?type=movie"
             className={`flex flex-col items-center gap-0.5 py-1 px-1.5 rounded-xl transition-colors ${
               mediaType === "movie" ? "text-yellow-500 font-extrabold" : "text-muted-foreground hover:text-foreground"
             }`}
@@ -270,7 +265,7 @@ export default function MobileBottomNav() {
 
           {/* 4. Series */}
           <Link
-            href="/?media_type=tv"
+            href="/filter?type=tv"
             className={`flex flex-col items-center gap-0.5 py-1 px-1.5 rounded-xl transition-colors ${
               mediaType === "tv" ? "text-yellow-500 font-extrabold" : "text-muted-foreground hover:text-foreground"
             }`}
@@ -281,7 +276,7 @@ export default function MobileBottomNav() {
 
           {/* 5. Anime */}
           <Link
-            href="/filter?genre=16"
+            href="/filter?type=anime"
             className={`flex flex-col items-center gap-0.5 py-1 px-1.5 rounded-xl transition-colors ${
               router.query.genre === "16" ? "text-yellow-500 font-extrabold" : "text-muted-foreground hover:text-foreground"
             }`}

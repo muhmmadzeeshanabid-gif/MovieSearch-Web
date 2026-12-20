@@ -121,7 +121,7 @@ export default function HistoryPage() {
       {/* Top Navbar Header */}
       <Navbar />
 
-      <main className="max-w-2xl mx-auto px-4 py-6 space-y-5 pb-24">
+      <main className="max-w-4xl mx-auto px-4 py-6 space-y-5 pb-24">
         {/* Header Title */}
         <div className="flex items-center justify-between pt-2">
           <div className="flex items-center gap-3">

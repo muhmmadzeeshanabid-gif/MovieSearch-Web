@@ -511,8 +511,8 @@ export default function HomePage() {
   const displayHeroList = [...SPOTLIGHT, ...heroItems.filter(item => item && !featuredIds.has(item.id))];
 
   return (
-    <div className={`min-h-screen bg-background text-foreground flex flex-col transition-colors duration-200 ${isDefaultLanding ? cinema.home : "font-body"}`}>
-      <Navbar landing={isDefaultLanding} />
+    <div className={`min-h-screen bg-background text-foreground flex flex-col transition-colors duration-200 ${isDefaultLanding ? cinema.home : cinema.home}`}>
+      <Navbar landing />
 
       <TrailerModal
         open={trailerState.open}
@@ -541,7 +541,7 @@ export default function HomePage() {
 
               {/* 3. Continue Watching */}
               <div style={{ "--row-accent": "#5ec3a2" }}>
-                <ContinueWatchingRow onSeeAll={() => router.push("/favorites")} />
+                <ContinueWatchingRow onSeeAll={() => router.push("/continue")} />
               </div>
 
               {/* 4. Now Playing */}
@@ -550,7 +550,7 @@ export default function HomePage() {
                   title="Now Playing"
                   items={nowPlaying}
                   loading={loading}
-                  onSeeAll={() => router.push("/filter?type=movie")}
+                  onSeeAll={() => router.push("/filter?type=movie&feed=now")}
                 />
               </div>
 
@@ -560,7 +560,7 @@ export default function HomePage() {
                   title="Trending Movies"
                   items={trendingMovies}
                   loading={loading}
-                  onSeeAll={() => router.push("/filter?type=movie")}
+                  onSeeAll={() => router.push("/filter?type=movie&feed=trending")}
                 />
               </div>
 
@@ -570,14 +570,14 @@ export default function HomePage() {
                   title="Trending TV Shows"
                   items={trendingTV}
                   loading={loading}
-                  onSeeAll={() => router.push("/filter?type=tv")}
+                  onSeeAll={() => router.push("/filter?type=tv&feed=trending")}
                 />
               </div>
 
               {animeRows.map(({ title, color, items }) => (
                 <div key={title} style={{ "--row-accent": color }}>
                   <MediaCarouselRow title={title} items={items}
-                    onSeeAll={() => router.push("/filter?type=tv&genre=16")} />
+                    onSeeAll={() => router.push("/filter?type=anime")} />
                 </div>
               ))}
 
@@ -587,7 +587,7 @@ export default function HomePage() {
                   title="Netflix Originals"
                   items={netflixShows}
                   loading={loading}
-                  onSeeAll={() => router.push("/filter?type=tv")}
+                  onSeeAll={() => router.push("/filter?type=tv&network=213")}
                 />
               </div>
 
@@ -597,7 +597,7 @@ export default function HomePage() {
                   title="Amazon Prime Shows"
                   items={amazonShows}
                   loading={loading}
-                  onSeeAll={() => router.push("/filter?type=tv")}
+                  onSeeAll={() => router.push("/filter?type=tv&network=1024")}
                 />
               </div>
 
@@ -607,7 +607,7 @@ export default function HomePage() {
                   title="Apple TV+ Shows"
                   items={appleShows}
                   loading={loading}
-                  onSeeAll={() => router.push("/filter?type=tv")}
+                  onSeeAll={() => router.push("/filter?type=tv&network=2552")}
                 />
               </div>
 
@@ -617,7 +617,7 @@ export default function HomePage() {
                   title="Disney+ Shows"
                   items={disneyShows}
                   loading={loading}
-                  onSeeAll={() => router.push("/filter?type=tv")}
+                  onSeeAll={() => router.push("/filter?type=tv&network=2739")}
                 />
               </div>
 
@@ -627,7 +627,7 @@ export default function HomePage() {
                   title="Indian Movies"
                   items={indianMovies}
                   loading={loading}
-                  onSeeAll={() => router.push("/filter?type=movie")}
+                  onSeeAll={() => router.push("/filter?type=movie&language=hi")}
                 />
               </div>
 
@@ -637,7 +637,7 @@ export default function HomePage() {
                   title="Peacock TV Shows"
                   items={peacockShows}
                   loading={loading}
-                  onSeeAll={() => router.push("/filter?type=tv")}
+                  onSeeAll={() => router.push("/filter?type=tv&network=3353")}
                 />
               </div>
 
@@ -647,7 +647,7 @@ export default function HomePage() {
                   title="Max Shows"
                   items={maxShows}
                   loading={loading}
-                  onSeeAll={() => router.push("/filter?type=tv")}
+                  onSeeAll={() => router.push("/filter?type=tv&network=3186")}
                 />
               </div>
             </div>

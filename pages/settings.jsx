@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { useAuth } from "@/contexts/AuthContext";
-import { getFavorites } from "@/lib/favorites";
+import { getFavorites, normalizeFavorites, saveFavorites } from "@/lib/favorites";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -111,7 +111,7 @@ export default function SettingsPage() {
       const existingSet = new Set(existing);
       let addedCount = 0;
 
-      itemsToImport.forEach((id) => {
+      normalizeFavorites(itemsToImport).forEach((id) => {
         if (!existingSet.has(id)) {
           existingSet.add(id);
           addedCount++;
@@ -119,7 +119,7 @@ export default function SettingsPage() {
       });
 
       const updatedList = Array.from(existingSet);
-      window.localStorage.setItem("movie_favorites", JSON.stringify(updatedList));
+      saveFavorites(updatedList);
 
       setStatusMessage({
         type: "success",
@@ -140,7 +140,7 @@ export default function SettingsPage() {
       {/* Top Main Navigation Bar */}
       <Navbar />
 
-      <main className="max-w-xl mx-auto px-4 py-6 space-y-6 pb-24">
+      <main className="max-w-4xl mx-auto px-4 py-6 space-y-6 pb-24">
         
         {/* Back Link & Page Title Header */}
         <div className="flex items-center gap-3 pt-2 pb-1">
@@ -158,7 +158,7 @@ export default function SettingsPage() {
             <div>
               <h1 className="text-xl font-black tracking-tight text-foreground">Settings</h1>
               <p className="text-xs text-muted-foreground">
-                Backup and restore your account watchlist anytime
+                Back up and restore your watchlist anytime
               </p>
             </div>
           </div>

@@ -376,15 +376,14 @@ export default function MovieDetailPage() {
           media_type: mediaType,
         };
         setMovie(normalized);
-        setFavorite(isFavorite(normalized.id));
-        addContinueWatching(normalized);
-        addToWatchHistory(normalized);
+        setFavorite(isFavorite(normalized.id,mediaType));
+
         setLoading(false);
 
         if (mediaType === "tv") {
           setTvDetails(details);
-          setSelectedSeason(1);
-          setSelectedEpisode(1);
+          setSelectedSeason(Math.max(1,parseInt(router.query.season,10)||1));
+          setSelectedEpisode(Math.max(1,parseInt(router.query.episode,10)||1));
         }
 
         const spoken = details.spoken_languages || [];
@@ -447,6 +446,13 @@ export default function MovieDetailPage() {
     setIframeLoading(true);
   }, [activeServer, selectedLanguage, selectedSeason, selectedEpisode]);
 
+  useEffect(() => {
+    if (!isWatching || !movie?.id || String(movie.id)!==String(movieId)) return;
+    const entry={...movie,media_type:mediaType,season:selectedSeason,episode:selectedEpisode};
+    addContinueWatching(entry);
+    addToWatchHistory(entry);
+  }, [isWatching,movie,movieId,mediaType,selectedSeason,selectedEpisode]);
+
   const activeServerObj = useMemo(() => {
     const list = SERVERS_LIST || [];
     return list.find((s) => s.id === activeServer) || list[0] || { id: "hindi", name: "Hindi", country: "in" };
@@ -494,7 +500,7 @@ export default function MovieDetailPage() {
       return;
     }
 
-    const added = toggleFavorite(movie.id);
+    const added = toggleFavorite(movie.id,mediaType);
     setFavorite(added);
     setNotice({
       title: added ? "Added to Favorites" : "Removed from Favorites",
@@ -606,7 +612,7 @@ export default function MovieDetailPage() {
   const canonicalUrl = typeof window !== "undefined" ? window.location.href : "";
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground flex flex-col font-body selection:bg-purple-500 selection:text-white transition-colors duration-200">
+    <div data-view={isWatching?"player":"details"} className="relative min-h-screen bg-background text-foreground flex flex-col font-body selection:bg-purple-500 selection:text-white transition-colors duration-200">
       <Head>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
@@ -624,7 +630,7 @@ export default function MovieDetailPage() {
 
       {/* Prominent Movie Hero Backdrop Image */}
       {bgImage && (
-        <div className="absolute top-0 left-0 right-0 h-[490px] sm:h-[550px] md:h-[590px] z-0 pointer-events-none overflow-hidden border-b border-border/40">
+        <div className="zb-backdrop absolute top-0 left-0 right-0 h-[490px] sm:h-[550px] md:h-[590px] z-0 pointer-events-none overflow-hidden border-b border-border/40">
           <img
             src={bgImage}
             alt={movie?.title || "Movie"}
@@ -1006,7 +1012,7 @@ export default function MovieDetailPage() {
           Rendered when user clicks a card from Home/Search (default state)
           ========================================================================
         */
-        <div className="relative z-10 flex-1 space-y-12 sm:space-y-16 pb-16">
+        <div className="zb-details relative z-10 flex-1 space-y-12 sm:space-y-16 pb-16">
           {/* Back Button Bar */}
           <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-4">
             <button
@@ -1020,7 +1026,7 @@ export default function MovieDetailPage() {
           </div>
 
           {/* 1. HERO DETAILS SECTION (Sits cleanly on hero backdrop) */}
-          <section className="container mx-auto px-4 sm:px-6 max-w-6xl pt-4 sm:pt-10 md:pt-14">
+          <section className="zb-overview container mx-auto px-4 sm:px-6 max-w-6xl pt-4 sm:pt-10 md:pt-14">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10">
               {/* Poster Image */}
               <div className="shrink-0 relative group">

@@ -1,15 +1,6 @@
+import Navbar from "@/components/Navbar";
 import Link from "next/link";
-
-export default function Custom404Page() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-muted px-4">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <Link href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </Link>
-      </div>
-    </div>
-  );
+export default function Missing(){
+ return <><Navbar/><section className="zb-page zb-empty"><strong>404</strong><h1>Page not found</h1>
+ <p>This link may be out of date.</p><Link href="/">Back to Home</Link></section></>
 }

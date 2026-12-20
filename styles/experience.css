@@ -1,0 +1,133 @@
+html[data-theme=dark] body, html[data-theme=dark] main[data-route] {
+  --background:0 0% 0%; --card:240 6% 7%; --border:240 6% 17%; --muted:240 5% 11%;
+}
+main[data-route] { font-family:ui-sans-serif,system-ui,sans-serif }
+main[data-route] .font-body {font-family:inherit}
+main[data-route] header {font-family:ui-sans-serif,system-ui,sans-serif}
+main[data-route] .zb-menu {max-height:min(72vh,610px);overflow-y:auto}
+main[data-route] .zb-menu a {font-size:14px;font-weight:500;padding:9px 14px}
+main[data-route] .zb-menu a:hover {background:#8882;color:inherit}
+main[data-route] header [data-menu]>div {border-radius:15px;max-height:75vh;overflow-y:auto}
+main[data-route] header [data-menu]>div a {font-size:14px;font-weight:500;padding:8px 12px}
+main[data-route] header [data-menu]>div a:hover {color:inherit;background:#8882}
+main[data-route] header [data-menu]>div svg {width:16px;height:16px}
+main[data-route] .zb-poster {position:relative;isolation:isolate;aspect-ratio:189/285;min-width:0;overflow:hidden;border-radius:3px;background:#141419;color:#fff}
+.zb-poster>a,.zb-poster img,.zb-fallback {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.zb-fallback {display:grid;place-items:center;padding:12px;text-align:center;font-weight:600;font-size:15px;background:linear-gradient(140deg,#292934,#101014)}
+.zb-poster img {transition:transform .28s ease}
+.zb-poster img[hidden]{display:none}
+.zb-poster>a:hover img {transform:scale(1.045)}
+.zb-poster>a:focus-visible {outline:2px solid #fff;outline-offset:-3px;z-index:1}
+.zb-save,.zb-remove,.zb-rating {position:absolute;top:0;display:flex;align-items:center;justify-content:center;z-index:2;color:white;line-height:1;background:rgb(0 0 0/.62)}
+.zb-save,.zb-remove{width:25px;height:25px}
+.zb-save {left:0;border-radius:2px 0 4px 0}
+.zb-save:after {content:"";position:absolute;inset:-5px}
+.zb-save svg {stroke-width:1.65}
+.zb-save[aria-pressed=true] {color:#facc15;background:#111d}
+.zb-save:hover,.zb-save:focus-visible {background:#111;color:#fde047}
+.zb-rating {right:0;gap:4px;height:22px;padding:0 6px;font:500 12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;border-radius:0 2px 0 4px;pointer-events:none}
+.zb-rating svg {color:#facc15;width:13px;height:13px}
+.zb-remove {right:0;background:#dc1623df;border-bottom-left-radius:4px}
+.zb-resume {position:absolute;bottom:0;left:0;right:0;background:#2563eb;color:white;text-align:center;font-size:11px;line-height:21px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:0 4px;font-weight:600}
+main[data-route="/"] section>div.overflow-x-auto:has(.zb-poster) {gap:8px}
+main[data-route="/"] section>div.overflow-x-auto:has(.zb-poster)>div {width:189px}
+.zb-grid {display:grid!important;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))!important;gap:12px!important}
+.zb-page,main:is([data-route="/filter"],[data-route="/history"],[data-route="/settings"]) main,main[data-route="/favorites"] .container {width:100%;max-width:1440px;margin:auto;padding:100px 32px 72px}
+.zb-page {min-height:70vh}
+.zb-page h1,main[data-route] main h1 {font-weight:700;font-size:30px;line-height:1.25}
+.zb-page h1 {margin-bottom:24px}
+.zb-page>p,.zb-info p {color:#9898a4;line-height:1.7}
+.zb-page.zb-info,main:is([data-route="/history"],[data-route="/settings"]) main {max-width:960px}
+.zb-info h2 {font-size:20px;font-weight:700;margin:30px 0 10px}
+.zb-info details {padding:18px 22px;border-radius:14px;margin-bottom:12px;background:hsl(var(--card));border:1px solid hsl(var(--border))}
+.zb-info summary {cursor:pointer;font-size:16px;font-weight:600}
+.zb-info details p {padding-top:12px}
+.zb-page>a {display:block;width:fit-content;margin-top:24px;color:#589dfb}
+.zb-empty {display:grid;justify-items:center;align-content:center;text-align:center}
+.zb-empty strong {font-size:82px;color:#ed433e}
+.zb-provider {display:grid;gap:12px;font-weight:600;text-align:center;margin-bottom:16px}
+.zb-provider img {border-radius:18%;width:100%}
+main[data-route="/filter"] main>div:has(select){overflow:visible}
+main[data-route="/filter"] main>div>div:has(select){flex-wrap:wrap;min-width:0}
+main[data-route="/filter"] select {flex:1 0 128px;max-width:100%;border:1px solid hsl(var(--border));background:hsl(var(--card));font-size:14px;padding:10px 12px;font-weight:500}
+main[data-route="/filter"] input {font-size:16px;line-height:28px}
+main[data-route="/settings"] main>div:first-child>a {display:none}
+main[data-route="/settings"] main>div:not(:first-child):not(:has([role=alert])) {border-radius:24px}
+main[data-route="/settings"] main h2 {font-size:18px}
+main[data-route="/settings"] main p,main[data-route="/history"] main p {font-size:14px;line-height:1.5}
+main[data-route="/history"] main h3 {font-size:15px}
+main[data-route="/history"] main>div {box-shadow:none}
+main[data-route="/settings"] main [class*=yellow],main[data-route="/history"] main [class*=yellow] {box-shadow:none}
+main[data-route] .zb-backdrop {height:95svh;min-height:550px;border:none}
+main[data-route] .zb-backdrop img {width:100%;height:100%;object-fit:cover;object-position:center;filter:none;opacity:1}
+main[data-route] .zb-backdrop>div {display:none}
+.zb-backdrop:after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0005,transparent 18%,hsl(var(--background)/.64) 56%,hsl(var(--background)))}
+.zb-details {padding-top:max(172px,calc(95svh - 384px))}
+.zb-details>div:first-child {display:none}
+.zb-details>.zb-overview {margin-top:0;max-width:1280px;padding:0 64px}
+.zb-overview>div {align-items:flex-start;gap:clamp(40px,8vw,128px)}
+.zb-overview>div>div:first-child {width:25%}
+.zb-overview>div>div:first-child img {width:100%;border-radius:12px;border:none}
+.zb-overview>div>div:nth-child(2) {text-align:left;min-width:0}
+.zb-overview h1 {font-weight:700;font-size:36px;line-height:1.16;letter-spacing:-.02em}
+.zb-overview h1~div {justify-content:flex-start;font-size:16px;padding-top:0}
+.zb-overview h1+div>span {color:inherit;font-weight:500}
+.zb-overview h1+div>span:has(svg) {color:#f5c518}
+.zb-overview h1+div+div span {padding:4px 12px;font-size:14px;line-height:20px;background:#991b1b55;color:#ff8484;font-weight:500;border:none;box-shadow:none}
+.zb-overview p {font-size:16px;line-height:1.6;font-weight:400}
+.zb-overview p+div>* {border-radius:9px;font-size:14px;box-shadow:none;font-weight:600}
+.zb-overview p+div button:first-child {background:#fff;color:#111}
+.zb-details>section:not(:first-of-type) {max-width:1216px}
+.zb-details section h2 {font-weight:700;letter-spacing:0}
+[data-view=player]>.zb-backdrop {opacity:.28}
+[data-view=player]>div.relative.flex-1 {padding-top:80px}
+[data-view=player] .aspect-video {border-radius:12px}
+.zb-login {background:hsl(var(--card));color:hsl(var(--foreground));border-radius:24px}
+.zb-login input {border-radius:12px;font-size:15px}
+.zb-login button[type=submit] {background:#fff;color:#18181b;box-shadow:none}
+html[data-theme=light] .zb-login button[type=submit],html[data-theme=light] .zb-overview p+div button:first-child {background:#171719;color:white}
+html[data-theme=light] main[data-route] header {background:linear-gradient(#09090ccc,transparent);padding-bottom:18px}
+@media(max-width:1279px){main[data-route="/"] section>div.overflow-x-auto:has(.zb-poster)>div{width:122px}}
+@media(max-width:1023px){main[data-route="/"] section>div.overflow-x-auto:has(.zb-poster)>div{width:128px}.zb-details>.zb-overview{padding-inline:28px}.zb-overview>div>div:first-child{width:32%}}
+@media(max-width:767px){
+ .zb-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ .zb-page,main:is([data-route="/filter"],[data-route="/history"],[data-route="/settings"]) main,main[data-route="/favorites"] .container {padding:88px 16px 64px}
+ .zb-details>.zb-overview{padding-inline:16px}.zb-overview>div>div:first-child{display:none}
+ .zb-details{padding-top:clamp(240px,48svh,490px)}.zb-overview h1{font-size:30px}
+ .zb-overview p{font-size:14px}.zb-overview p+div{gap:8px}.zb-overview p+div button{padding:10px 14px}
+ .zb-save,.zb-remove{height:24px;width:24px}.zb-rating{height:20px;font-size:11px}
+ .zb-page h1,main[data-route] main h1{font-size:24px}
+}
+main[data-route] :is(h1,h2,h3),.zb-login :is(h1,h2,h3){font-family:ui-sans-serif,system-ui,sans-serif}
+main[data-route] .zb-overview p+div button:first-child{background:#fff;color:#111}
+html.dark main[data-route] .zb-overview h1+div+div span {background:#7f1d1d66;color:#f87171}
+html.dark main[data-route] .zb-overview h1+div>span {color:#eee;font-weight:500}
+html.dark main[data-route] .zb-overview h1+div>span:has(svg) {color:#fbc430}
+[data-view=player] .bg-gradient-to-r {background:#18181c;color:#fff;box-shadow:none;border-color:#37373c}
+[data-view=player] .aspect-video {background:#080808}
+[data-view=player] div:has(>button[title="Close notice"]) {background:#151518;border-color:#36363a;color:#eee}
+[data-view=player] .animate-bounce {animation:none}
+[data-view=player] h1 {font-size:20px;letter-spacing:0}
+[data-view=player] h2 {letter-spacing:0}
+[data-view=player] [class*=purple] {box-shadow:none}
+[data-view=player] button[class*=purple] {border-color:#ffffff29;background:#222227;color:white}
+.zb-bottom {font-size:11px;font-weight:500;background:hsl(var(--background));border:0;box-shadow:none}
+.zb-bottom>div>a,.zb-bottom>div>button {color:hsl(var(--foreground));padding-inline:2px}
+.zb-bottom svg {width:20px;height:20px}
+button[title="Open Zeebox AI Assistant"] {background:#1685da;color:white;border-color:#1685da;width:38px;height:38px;box-shadow:none}
+button[title="Open Zeebox AI Assistant"]>span {display:none}
+main[data-route] header [data-menu] >div {overflow:auto}
+main[data-route] header {z-index:49}
+main[data-route] .zb-overview h1 {font-weight:700}
+main[data-route] .zb-overview p {font-family:ui-sans-serif,system-ui,sans-serif}
+main[data-route="/settings"] main .text-yellow-500 {color:inherit}
+@media(max-width:767px){.zb-bottom{font-size:clamp(9px,2.85vw,12px)}}
+main[data-route="/filter"] main select {height:42px;min-height:42px;line-height:20px;padding-block:0;color:hsl(var(--foreground));font-family:system-ui,sans-serif}
+main[data-route="/filter"] main select:focus-visible {outline:2px solid #3995f9;outline-offset:2px}
+main[data-route="/filter"] main>div:has(select) {padding:3px}
+main[data-route="/filter"] main>div>div:has(select) button {height:42px}
+.zb-choice {position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;height:42px;flex:1 0 136px;min-width:0;padding-inline:12px;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:10px;color:hsl(var(--foreground));font:500 14px/20px system-ui}
+.zb-choice span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zb-choice svg {flex:none}
+.zb-choice:focus-within {outline:2px solid #3692fb}
+.zb-choice select {position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}

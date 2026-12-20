@@ -1,6 +1,9 @@
+import { useRouter } from "next/router";
+import ui from "@/styles/HomeCinema.module.css";
 import Head from "next/head";
 import { useEffect } from "react";
 import "@/styles/globals.css";
+import "@/styles/experience.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import Footer from "@/components/Footer";
@@ -11,6 +14,7 @@ import { SITE_CONFIG } from "@/lib/config";
 import { initAdBlockEngine } from "@/lib/adblockEngine";
 
 export default function App({ Component, pageProps }) {
+  const route = useRouter().pathname;
   useEffect(() => {
     initAdBlockEngine();
   }, []);
@@ -39,8 +43,8 @@ export default function App({ Component, pageProps }) {
           )}
         </Head>
         <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-200 pb-16 md:pb-0">
-          <main className="flex-1">
-            <Component {...pageProps} />
+          <main data-route={route} className="flex-1">
+            <div className={route === "/" ? undefined : ui.home}><Component {...pageProps} /></div>
           </main>
           <Footer />
           <MobileBottomNav />

@@ -36,24 +36,22 @@ import { searchMulti, posterUrl } from "@/lib/tmdb";
 
 const MENU_ITEMS = [
   { label: "Home", href: "/", icon: Home },
-  { label: "Movies", href: "/?media_type=movie", icon: Film },
-  { label: "Series", href: "/?media_type=tv", icon: Tv },
-  { label: "Anime", href: "/filter?genre=16", icon: Sword },
-  { label: "Manga", href: "/filter?genre=16", icon: BookOpen },
-  { label: "Collection", href: "/favorites", icon: Library },
-  { label: "4k", href: "/filter?type=4k", icon: Sparkles },
+  { label: "Movies", href: "/filter?type=movie", icon: Film },
+  { label: "Series", href: "/filter?type=tv", icon: Tv },
+  { label: "Anime", href: "/filter?type=anime", icon: Sword },
+  { label: "Providers", href: "/providers", icon: Library },
+  { label: "Now Playing", href: "/filter?type=movie&feed=now", icon: Sparkles },
+  { label: "Trending", href: "/filter?type=movie&feed=trending", icon: Trophy },
   { label: "Drama", href: "/filter?genre=18", icon: Heart },
-  { label: "Live TV", href: "/?type=livetv", icon: Tv },
-  { label: "Live Sports", href: "/?type=sports", icon: Trophy },
-  { label: "Radio", href: "/?type=radio", icon: Radio },
-  { label: "Continue Watch", href: "/favorites", icon: Clock },
+  { label: "Continue Watching", href: "/continue", icon: Clock },
+  { label: "Contact", href: "/contact", icon: BookOpen },
   { label: "History", href: "/history", icon: History },
   { label: "Watchlist", href: "/favorites", icon: Bookmark },
   { label: "Settings", href: "/settings", icon: Settings },
-  { label: "Donate", href: "/favorites", icon: Coins },
+  { label: "Help", href: "/faq", icon: BookOpen },
 ];
 
-export default function Navbar({ landing = false }) {
+export default function Navbar({ landing = true }) {
   const [install, setInstall] = useState(null);
   const help = useRef(null);
   useEffect(() => {
@@ -250,7 +248,7 @@ export default function Navbar({ landing = false }) {
             {/* Hamburger Menu Floating Dropdown Card */}
             {menuOpen && (
               <div className="absolute top-11 right-0 w-44 sm:w-48 bg-card text-card-foreground rounded-2xl p-1.5 shadow-2xl border border-border z-50 animate-fadeIn backdrop-blur-2xl">
-                <div className="py-0.5 space-y-0.5">
+                <div className="py-0.5 space-y-0.5 zb-menu">
                   {MENU_ITEMS.map((item) => {
                     const ItemIcon = item.icon;
                     return (

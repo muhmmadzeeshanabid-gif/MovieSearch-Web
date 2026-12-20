@@ -1,3 +1,4 @@
+export const providerIds={netflix:8,prime_video:9,appletv:350,disney:337,hulu:15,paramount:531,peacock:386,crunchyroll:283,youtube:192,playstore:3,fubo:257,mgm:34,starz:43,amc:526};
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -8,7 +9,7 @@ const AppleSvg = () => (
   </svg>
 );
 
-const PROVIDERS = [
+export const PROVIDERS = [
   {
     id: "netflix",
     name: "Netflix",
@@ -102,9 +103,9 @@ export default function ProvidersRow() {
           <h2 className="text-base sm:text-lg font-extrabold text-yellow-500 tracking-wide">
             Providers
           </h2>
-          <span className="text-xs text-yellow-500/80 font-semibold cursor-pointer hover:underline">
+          <a href="/providers" className="text-xs text-yellow-500/80 font-semibold cursor-pointer hover:underline">
             | View All
-          </span>
+          </a>
         </div>
 
         {/* Carousel Arrow Buttons */}
@@ -134,7 +135,7 @@ export default function ProvidersRow() {
         className="flex items-center gap-3 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1"
       >
         {PROVIDERS.map((provider) => (
-          <div
+          <a href={"/filter?type=movie&provider="+providerIds[provider.id]}
             key={provider.id}
             title={provider.name}
             style={{ "--provider-art": "url(" + provider.logoUrl + ")" }}
@@ -154,7 +155,7 @@ export default function ProvidersRow() {
             <span className="text-xs font-extrabold text-slate-800 dark:text-zinc-200 truncate max-w-full group-hover:text-yellow-500 transition-colors text-center">
               {provider.name}
             </span>
-          </div>
+          </a>
         ))}
       </div>
     </section>

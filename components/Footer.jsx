@@ -102,13 +102,13 @@ export default function Footer() {
 
           {/* Right Column: Nav Links */}
           <nav className="flex flex-wrap items-center gap-4 text-xs font-bold text-zinc-200 drop-shadow">
-            <Link href="/?media_type=movie" className="hover:text-yellow-400 transition-colors">
+            <Link href="/filter?type=movie" className="hover:text-yellow-400 transition-colors">
               Movies
             </Link>
-            <Link href="/?media_type=tv" className="hover:text-yellow-400 transition-colors">
+            <Link href="/filter?type=tv" className="hover:text-yellow-400 transition-colors">
               Tv shows
             </Link>
-            <Link href="/filter?genre=16" className="hover:text-yellow-400 transition-colors">
+            <Link href="/filter?type=anime" className="hover:text-yellow-400 transition-colors">
               Animes
             </Link>
             <Link href="/favorites" className="hover:text-yellow-400 transition-colors">

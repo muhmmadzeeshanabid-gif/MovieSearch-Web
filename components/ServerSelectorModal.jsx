@@ -1,6 +1,6 @@
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check } from "lucide-react";
+import { Check, AudioLines } from "lucide-react";
 import { SERVERS_LIST } from "@/lib/servers";
 
 export default function ServerSelectorModal({
@@ -22,13 +22,14 @@ export default function ServerSelectorModal({
           transition={{ duration: 0.15 }}
           className="w-full mt-1.5 rounded-2xl border border-white/20 bg-[#0b0c13] p-2.5 sm:p-3.5 shadow-2xl shadow-black/95 flex flex-col z-50 pointer-events-auto"
         >
-          {/* 10 Ad-Free Servers - Responsive 2 cols on mobile, 3 cols on tablet, 5 cols on desktop */}
-          <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5 max-h-[65vh] overflow-y-auto no-scrollbar p-0.5">
+          
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5 max-h-[65vh] overflow-y-auto no-scrollbar p-0.5">
             {SERVERS_LIST.map((server) => {
               const isSelected = activeServer === server.id;
 
               return (
                 <button
+                  aria-pressed={isSelected}
                   key={server.id}
                   type="button"
                   onClick={() => {
@@ -43,9 +44,10 @@ export default function ServerSelectorModal({
                 >
                   {/* Flag Container with green checkmark badge overlay */}
                   <div className="relative flex items-center justify-center shrink-0">
+                    {server.multiAudio ? <AudioLines className="w-5 h-5 text-emerald-300" /> : <>
                     <img
                       src={`https://flagcdn.com/w40/${server.country}.png`}
-                      alt={server.name}
+                      alt=""
                       className="h-4 sm:h-5 w-6 sm:w-8 object-cover rounded shadow-sm border border-black/30"
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
@@ -54,7 +56,7 @@ export default function ServerSelectorModal({
                         }
                       }}
                     />
-                    <span className="hidden text-base sm:text-xl leading-none">{server.flag}</span>
+                    <span className="hidden text-base sm:text-xl leading-none">{server.flag}</span></>}
 
                     {/* Selected Green Checkmark Circle */}
                     {isSelected && (

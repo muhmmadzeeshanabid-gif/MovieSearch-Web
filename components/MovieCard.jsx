@@ -5,7 +5,7 @@ import { posterUrl } from "@/lib/tmdb";
 import { isFavorite, subscribeFavorites, toggleFavorite } from "@/lib/favorites";
 import { useAuth } from "@/contexts/AuthContext";
 
-export default function MovieCard({ movie, resume, onRemove }) {
+export default function MovieCard({ movie, resume, onRemove, quickPlay }) {
   const { user, openLogin } = useAuth();
   const title = movie.title || movie.name || "Untitled";
   const type = movie.media_type === "tv" || movie.first_air_date ? "tv" : "movie";
@@ -34,6 +34,7 @@ export default function MovieCard({ movie, resume, onRemove }) {
         title={saved?"Remove from watchlist":"Add to watchlist"}>
         {saved ? <BookmarkCheck size={16}/> : <BookmarkPlus size={16}/>}
       </button>
+      {quickPlay && <Link className="zb-quick" href={href+"&play=true"} aria-label={"Play "+title}>▷ &nbsp; Watch Now</Link>}
       {onRemove ?
         <button type="button" className="zb-remove" aria-label={"Remove from Continue Watching: "+title}
           onClick={onRemove}><X size={14}/></button> :

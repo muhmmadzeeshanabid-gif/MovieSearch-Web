@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import {
+  ArrowLeft,
   Download,
   Search,
   ChevronDown,
@@ -51,7 +52,7 @@ const MENU_ITEMS = [
   { label: "Help", href: "/faq", icon: BookOpen },
 ];
 
-export default function Navbar({ landing = true }) {
+export default function Navbar({ landing = true, onBack }) {
   const [install, setInstall] = useState(null);
   const help = useRef(null);
   useEffect(() => {
@@ -141,7 +142,7 @@ export default function Navbar({ landing = true }) {
     <header className="sticky top-0 z-50 w-full bg-card/95 text-card-foreground border-b border-border backdrop-blur-xl shadow-md transition-colors duration-200 select-none">
       {/* Top Main Navigation Bar */}
       <div className="container mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-4">
-        {/* Left Section: Fancy Zeebox Logo */}
+        {onBack ? <button onClick={onBack} className="flex w-10 h-10 items-center text-white" aria-label="Back"><ArrowLeft size={24}/></button> : <>
         <Link href="/" className="flex items-center gap-1 group select-none shrink-0">
           {/* Fancy Cut Badge for 'ZEE' */}
           <span className="relative inline-flex items-center justify-center px-3 py-1 font-black text-xl sm:text-2xl tracking-wider text-black bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 rounded-tl-2xl rounded-br-2xl transform -skew-x-6 shadow-md border border-yellow-300/80 group-hover:scale-105 transition-transform font-display uppercase">
@@ -218,7 +219,7 @@ export default function Navbar({ landing = true }) {
           )}
         </div>
 
-        {/* Right Section: Grouped Control Icons (Hamburger Menu, Theme Toggle, Profile) */}
+        </>}
         <div className="flex items-center gap-2 relative" data-tools="">
           {landing && <>
             <button title="Install app" aria-label="Install app" onClick={async () => {

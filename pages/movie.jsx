@@ -37,6 +37,7 @@ import {
 import NoticeModal from "@/components/NoticeModal";
 import TrailerModal from "@/components/TrailerModal";
 import Sidebar from "@/components/Sidebar";
+import TitleOverview from "@/components/TitleOverview";
 import Navbar from "@/components/Navbar";
 import MovieCard from "@/components/MovieCard";
 import ServerSelectorModal from "@/components/ServerSelectorModal";
@@ -118,13 +119,13 @@ export default function MovieDetailPage() {
   const { user, openLogin } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
-  const [activeServer, setActiveServer] = useState("videasy");
+  const [activeServer, setActiveServer] = useState("stellar");
   const [serverModalOpen, setServerModalOpen] = useState(false);
   const [useNativePlayer, setUseNativePlayer] = useState(false);
   const [nativeStreamUrl, setNativeStreamUrl] = useState("");
   const [iframeLoading, setIframeLoading] = useState(true);
 
-  const [selectedLanguage, setSelectedLanguage] = useState("Hindi Dubbed");
+  const [selectedLanguage, setSelectedLanguage] = useState("Hindi");
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
 
   // TV show selectors dropdown state
@@ -284,35 +285,7 @@ export default function MovieDetailPage() {
     return seasonEpisodes.find((ep) => ep.episode_number === selectedEpisode) || seasonEpisodes[0];
   }, [seasonEpisodes, selectedEpisode]);
 
-  const availableLanguages = useMemo(() => {
-    if (!movie) return ["Hindi Dubbed", "English Original", "Dual Audio (Hindi + Eng)"];
-
-    const list = [];
-    const spokenList = (movie.spoken_languages || []).map((l) => l.english_name || l.name).filter(Boolean);
-    const origLangCode = movie.original_language;
-
-    const isIndianContent =
-      origLangCode === "hi" ||
-      origLangCode === "te" ||
-      origLangCode === "ta" ||
-      origLangCode === "ur" ||
-      spokenList.some((s) => s.toLowerCase().includes("hindi"));
-
-    if (isIndianContent) {
-      list.push("Hindi Original", "Hindi Dubbed", "Dual Audio (Hindi + Eng)");
-    } else {
-      list.push("Hindi Dubbed", "English Original", "Dual Audio (Hindi + Eng)");
-    }
-
-    spokenList.forEach((lang) => {
-      if (!list.includes(lang) && !lang.toLowerCase().includes("hindi") && !lang.toLowerCase().includes("english")) {
-        list.push(lang);
-      }
-    });
-
-    list.push("Urdu / Subtitled");
-    return Array.from(new Set(list));
-  }, [movie]);
+  const availableLanguages = ["Hindi", "English", "Tamil", "Telugu", "Urdu", "Spanish", "French"];
 
   const watchingTitle = useMemo(() => {
     if (!movie) return "";
@@ -349,12 +322,13 @@ export default function MovieDetailPage() {
       return;
     }
 
+    let cancelled=false;
     setMovie(null);
     setSimilar([]);
     setFavorite(false);
     setLoading(true);
     setTvDetails(null);
-    setSelectedLanguage("Hindi Dubbed");
+    setSelectedLanguage("Hindi");
     setLangDropdownOpen(false);
     setCast([]);
     setDirectors("");
@@ -369,6 +343,7 @@ export default function MovieDetailPage() {
 
     fetchDetails(numericId)
       .then((details) => {
+            if (cancelled) return;
         const normalized = {
           ...details,
           title: details.title || details.name,
@@ -386,32 +361,27 @@ export default function MovieDetailPage() {
           setSelectedEpisode(Math.max(1,parseInt(router.query.episode,10)||1));
         }
 
-        const spoken = details.spoken_languages || [];
-        if (spoken.length > 0 && !spoken.some((l) => l.iso_639_1 === "hi")) {
-          setSelectedLanguage("Hindi Dubbed");
-        } else if (spoken.length > 0) {
-          setSelectedLanguage(spoken[0].english_name || spoken[0].name);
-        }
-
         const fetchSimilar = mediaType === "tv" ? getSimilarTV : getSimilarMovies;
         const fetchCredits = mediaType === "tv" ? getTVCredits : getMovieCredits;
         const fetchTrailer = mediaType === "tv" ? getTVTrailer : getMovieTrailer;
 
         fetchSimilar(numericId)
           .then((similarResponse) => {
+            if (cancelled) return;
             const normalizedSimilar = (similarResponse.results || []).map((item) => ({
               ...item,
               title: item.title || item.name,
               release_date: item.release_date || item.first_air_date,
               media_type: item.media_type || mediaType,
             }));
-            setSimilar(normalizedSimilar.slice(0, 18));
+            setSimilar(normalizedSimilar.slice(0, 20));
           })
           .catch((err) => console.error("Similar fetch error:", err));
 
         fetchCredits(numericId)
           .then((creditsResponse) => {
-            const castList = (creditsResponse.cast || []).slice(0, 12);
+            if (cancelled) return;
+            const castList = (creditsResponse.cast || []).slice(0, 8);
             setCast(castList);
 
             const crew = creditsResponse.crew || [];
@@ -429,6 +399,7 @@ export default function MovieDetailPage() {
 
         fetchTrailer(numericId)
           .then((trailerObj) => {
+            if (cancelled) return;
             if (trailerObj?.key) {
               setTrailerKey(trailerObj.key);
             }
@@ -436,10 +407,12 @@ export default function MovieDetailPage() {
           .catch((err) => console.error("Trailer fetch error:", err));
       })
       .catch((error) => {
+        if (cancelled) return;
         console.error(error);
         setMovie(null);
         setLoading(false);
       });
+    return () => { cancelled=true; };
   }, [movieId, mediaType, router.isReady]);
 
   useEffect(() => {
@@ -512,21 +485,16 @@ export default function MovieDetailPage() {
     });
   };
 
-  const handleShare = () => {
-    if (typeof window !== "undefined" && navigator.share) {
-      navigator.share({
-        title: movie?.title || "Movie",
-        url: window.location.href,
-      }).catch(() => {});
-    } else if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
-      setNotice({
-        title: "Link Copied",
-        description: "Page link has been copied to your clipboard.",
-        actionLabel: null,
-        onAction: null,
-      });
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try { await navigator.share({ title: movie.title, url }); return; }
+      catch (error) { if (error.name === "AbortError") return; }
     }
+    try {
+      await navigator.clipboard.writeText(url);
+      setNotice({title:"Link copied",description:"Share the link from your clipboard."});
+    } catch { window.prompt("Copy this link",url); }
   };
 
   // Navigation between Overview Page (Page 1) and Watch Player Page (Page 2)
@@ -561,7 +529,8 @@ export default function MovieDetailPage() {
         window.scrollTo(0, 0);
       }
     } else {
-      router.back();
+      if (window.history.state?.idx > 0) router.back();
+      else router.push("/");
     }
   };
 
@@ -606,7 +575,7 @@ export default function MovieDetailPage() {
   const year = typeof movie?.release_date === "string" ? movie.release_date.split("-")[0] : "2026";
 
   // Dynamic SEO Metadata
-  const pageTitle = movie ? `${movie.title} (${year}) - Watch Online Free | MovieSearch` : "Watch Free Movies & TV Shows";
+  const pageTitle = movie ? `${movie.title} (${year}) - ZEEBOX` : "Watch Free Movies & TV Shows";
   const pageDescription = movie?.overview ? movie.overview.slice(0, 160) : "Watch full movies and TV series online for free in HD quality.";
   const pageImage = movie ? posterUrl(movie.poster_path, "w500") : "/placeholder.svg";
   const canonicalUrl = typeof window !== "undefined" ? window.location.href : "";
@@ -647,7 +616,7 @@ export default function MovieDetailPage() {
       )}
 
       {/* Top Header Bar */}
-      <Navbar />
+      <Navbar onBack={!isWatching ? handleBackFromWatch : undefined} />
 
       <TrailerModal
         open={trailerState.open}
@@ -704,7 +673,7 @@ export default function MovieDetailPage() {
               <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-purple-950 via-indigo-900 to-slate-900 text-white px-4 sm:px-6 py-2.5 rounded-xl shadow-lg border border-purple-500/40 text-xs sm:text-sm font-bold backdrop-blur-md">
                 <div className="flex items-center gap-2">
                   <Bell className="w-4 h-4 text-yellow-400 animate-bounce shrink-0" />
-                  <span>📱 <strong>Mobile Tip:</strong> If video doesn't play automatically, tap <strong>"Play"</strong> or <strong>"External Stream"</strong> below.</span>
+                  <span>Tap Play to start. You can switch servers above the video.</span>
                 </div>
                 <button
                   type="button"
@@ -742,7 +711,7 @@ export default function MovieDetailPage() {
                   {/* Select Server Toggle Button */}
                   <button
                     type="button"
-                    onClick={() => setServerModalOpen((prev) => !prev)}
+                    onClick={() => { setLangDropdownOpen(false); setServerModalOpen(prev => !prev); }}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-purple-400/60 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-md hover:brightness-110 cursor-pointer"
                   >
                     <Server className="h-3.5 w-3.5 text-yellow-400 shrink-0" />
@@ -750,11 +719,11 @@ export default function MovieDetailPage() {
                     <ChevronDown className={`h-3 w-3 transition-transform ${serverModalOpen ? "rotate-180" : ""}`} />
                   </button>
 
-                  {/* Audio Language Dropdown Button */}
+                  {activeServer === "videasy" ? (
                   <div className="relative">
                     <button
                       type="button"
-                      onClick={() => setLangDropdownOpen(!langDropdownOpen)}
+                      onClick={() => { setServerModalOpen(false); setLangDropdownOpen(!langDropdownOpen); }}
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-extrabold shadow-md transition-all cursor-pointer ${
                         langDropdownOpen
                           ? "bg-yellow-500 text-black border-yellow-400"
@@ -771,8 +740,8 @@ export default function MovieDetailPage() {
                     {langDropdownOpen && (
                       <div className="absolute right-0 top-full mt-1.5 w-48 sm:w-52 bg-[#0c0e18] text-white border border-yellow-500/60 rounded-xl shadow-2xl overflow-hidden backdrop-blur-xl z-50 animate-fadeIn text-xs">
                         <div className="px-3 py-2 border-b border-white/10 text-[10px] uppercase font-black text-yellow-400 tracking-wider flex items-center justify-between bg-white/5">
-                          <span>Audio Language</span>
-                          <span className="text-[9px] text-zinc-400 font-mono">Available</span>
+                          <span>Audio preference</span>
+                          <span className="text-[9px] text-zinc-400 font-mono">If offered</span>
                         </div>
                         <div className="py-1 max-h-48 overflow-y-auto no-scrollbar">
                           {availableLanguages.map((lang) => (
@@ -795,8 +764,14 @@ export default function MovieDetailPage() {
                       </div>
                     )}
                   </div>
+                  ) : <span className="text-xs text-zinc-300">Audio in player</span>}
                 </div>
               </div>
+              {activeServer === "stellar" && (
+                <p className="px-3 py-2 text-xs text-zinc-300 sm:px-5">
+                  Choose a Multi-audio source in the player for Hindi or English when available. If playback fails, switch servers above.
+                </p>
+              )}
 
               {/* Video Player Container */}
               <div
@@ -806,7 +781,7 @@ export default function MovieDetailPage() {
               >
                 {/* Floating Server Selector Modal Card Overlay (NO Dark Backdrop Overlay) */}
                 {serverModalOpen && (
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 animate-fadeIn pointer-events-auto w-[94%] sm:w-auto">
+                  <div className="absolute inset-x-0 top-1 mx-auto max-h-[96%] overflow-y-auto z-50 pointer-events-auto w-[96%] max-w-2xl">
                     <div className="relative bg-[#0c0e18]/95 border border-purple-500/60 rounded-2xl p-2.5 sm:p-3.5 shadow-2xl backdrop-blur-2xl">
                       <div className="flex items-center justify-between mb-2 px-1 gap-4">
                         <span className="text-xs font-black text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
@@ -842,7 +817,7 @@ export default function MovieDetailPage() {
                   className="absolute inset-0 h-full w-full border-0 z-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                   allowFullScreen
-                  referrerPolicy="no-referrer"
+                  referrerPolicy={activeServer === "stellar" ? "strict-origin-when-cross-origin" : "no-referrer"}
                 />
               </div>
 
@@ -929,8 +904,7 @@ export default function MovieDetailPage() {
                       <span className="hidden sm:inline">{favorite ? "In Watchlist" : "Watchlist"}</span>
                     </button>
 
-                    {/* External Direct Stream Link */}
-                    <a
+                    {activeServer !== "stellar" && <a
                       href={autoplayUrl}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -939,7 +913,7 @@ export default function MovieDetailPage() {
                     >
                       <Download className="w-4 h-4" />
                       <span className="hidden sm:inline">Stream Link</span>
-                    </a>
+                    </a>}
                   </div>
                 </div>
               </div>
@@ -1006,193 +980,9 @@ export default function MovieDetailPage() {
           </div>
         </div>
       ) : (
-        /* 
-          ========================================================================
-          PAGE 1: OVERVIEW LANDING PAGE (Image 1)
-          Rendered when user clicks a card from Home/Search (default state)
-          ========================================================================
-        */
-        <div className="zb-details relative z-10 flex-1 space-y-12 sm:space-y-16 pb-16">
-          {/* Back Button Bar */}
-          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={handleBackFromWatch}
-              className="p-2.5 rounded-full bg-card hover:bg-muted text-foreground transition-colors cursor-pointer shadow-md backdrop-blur-md border border-border"
-              title="Back"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* 1. HERO DETAILS SECTION (Sits cleanly on hero backdrop) */}
-          <section className="zb-overview container mx-auto px-4 sm:px-6 max-w-6xl pt-4 sm:pt-10 md:pt-14">
-            <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10">
-              {/* Poster Image */}
-              <div className="shrink-0 relative group">
-                <img
-                  src={posterUrl(movie.poster_path, "w500")}
-                  alt={movie.title}
-                  className="w-48 sm:w-56 md:w-64 rounded-2xl shadow-2xl border border-border object-cover"
-                />
-              </div>
-
-              {/* Details Right Column */}
-              <div className="flex-1 space-y-4 text-center md:text-left">
-                {/* Title */}
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight drop-shadow-md">
-                  {movie.title}
-                </h1>
-
-                {/* Meta Line */}
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 text-xs sm:text-sm font-extrabold text-slate-800 dark:text-zinc-100 drop-shadow">
-                  <span className="capitalize text-slate-900 dark:text-zinc-100 font-extrabold">{mediaType === "tv" ? "TV Series" : "Movie"}</span>
-                  <span className="text-slate-400 dark:text-zinc-400">•</span>
-                  <span className="flex items-center gap-1 text-amber-500 dark:text-yellow-400 font-black">
-                    <Star className="w-4 h-4 fill-amber-500 dark:fill-yellow-400 text-amber-500 dark:text-yellow-400" />
-                    {movie.vote_average ? movie.vote_average.toFixed(1) : "0.0"}
-                  </span>
-                  <span className="text-slate-400 dark:text-zinc-400">•</span>
-                  <span className="text-slate-900 dark:text-zinc-100 font-extrabold">{year}</span>
-                </div>
-
-                {/* Genre Badges */}
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
-                  {movie.genres?.map((g) => (
-                    <span
-                      key={g.id}
-                      className="rounded-full bg-slate-200/90 dark:bg-white/20 px-3.5 py-1 text-xs font-black text-slate-900 dark:text-white border border-slate-300/80 dark:border-white/20 backdrop-blur-md shadow-sm"
-                    >
-                      {g.name}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Overview Paragraph */}
-                <p className="text-xs sm:text-sm md:text-base text-slate-800 dark:text-zinc-200 font-medium leading-relaxed max-w-2xl text-balance md:text-left drop-shadow-sm">
-                  {movie.overview}
-                </p>
-
-                {/* Action Buttons Row */}
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
-                  {/* ▷ Play Button -> Yellow Accent */}
-                  <button
-                    type="button"
-                    onClick={handleStartWatch}
-                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-black font-black text-sm transition-all transform hover:scale-105 shadow-xl shadow-yellow-500/20 cursor-pointer"
-                  >
-                    <Play className="w-4 h-4 fill-black text-black ml-0.5" />
-                    <span>Play</span>
-                  </button>
-
-                  {/* + Watchlist Button */}
-                  <button
-                    type="button"
-                    onClick={handleFavorite}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100/90 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-900 dark:text-white font-extrabold text-sm border border-slate-300 dark:border-white/20 transition-all backdrop-blur-md cursor-pointer shadow-sm"
-                  >
-                    {favorite ? (
-                      <Bookmark className="w-4 h-4 fill-yellow-500 text-yellow-500" />
-                    ) : (
-                      <Plus className="w-4 h-4" />
-                    )}
-                    <span>{favorite ? "In Watchlist" : "Watchlist"}</span>
-                  </button>
-
-                  {/* Download Button */}
-                  <a
-                    href={autoplayUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100/90 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-900 dark:text-white border border-slate-300 dark:border-white/20 transition-all backdrop-blur-md cursor-pointer shadow-sm"
-                    title="Download"
-                  >
-                    <Download className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 2. CAST SECTION */}
-          {cast && cast.length > 0 && (
-            <section className="container mx-auto px-4 sm:px-6 max-w-6xl space-y-4">
-              <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-wide">Cast</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                {cast.map((actor) => (
-                  <div
-                    key={actor.id || actor.name}
-                    className="flex items-center gap-3.5 p-3 rounded-2xl bg-card hover:bg-muted border border-border transition-all shadow-sm group"
-                  >
-                    <img
-                      src={actor.profile_path ? posterUrl(actor.profile_path, "w185") : "/placeholder.svg"}
-                      alt={actor.name}
-                      className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover shrink-0 border border-border shadow group-hover:scale-105 transition-transform"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-xs sm:text-sm font-bold text-foreground truncate group-hover:text-primary transition-colors">
-                        {actor.name}
-                      </h3>
-                      <p className="text-[11px] sm:text-xs text-muted-foreground truncate">
-                        {actor.character || "Cast"}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* 3. TRAILER SECTION */}
-          <section className="container mx-auto px-4 sm:px-6 max-w-6xl space-y-4">
-            <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-wide">Trailer</h2>
-            {trailerKey ? (
-              <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-border bg-black shadow-2xl">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${trailerKey}?rel=0&modestbranding=1`}
-                  title={`${movie.title} Trailer`}
-                  className="w-full h-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-border bg-card flex flex-col items-center justify-center p-6 text-center shadow-xl backdrop-blur-md">
-                {bgImage && (
-                  <img
-                    src={bgImage}
-                    alt={movie.title}
-                    className="absolute inset-0 w-full h-full object-cover opacity-10 dark:opacity-20 blur-sm pointer-events-none"
-                  />
-                )}
-                <div className="relative z-10 space-y-2">
-                  <Film className="w-12 h-12 text-primary/80 mx-auto" />
-                  <p className="text-sm font-bold text-foreground">Official trailer video preview</p>
-                  <button
-                    type="button"
-                    onClick={handleStartWatch}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all shadow-lg cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Watch Movie</span>
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* 4. YOU MAY ALSO LIKE SECTION */}
-          {similar && similar.length > 0 && (
-            <section className="container mx-auto px-4 sm:px-6 max-w-6xl space-y-4">
-              <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-wide">You may also like</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 sm:gap-4">
-                {similar.map((item, idx) => (
-                  <MovieCard key={item.id} movie={item} index={idx} />
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
+        <TitleOverview key={movie.id} movie={movie} year={year} mediaType={mediaType}
+          cast={cast} similar={similar} favorite={favorite} trailerKey={trailerKey} backdrop={bgImage}
+          onPlay={handleStartWatch} onSave={handleFavorite} onShare={handleShare} />
       )}
 
       {/* Keyboard Shortcuts Cheat Sheet Modal */}

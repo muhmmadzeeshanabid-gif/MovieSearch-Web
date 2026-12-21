@@ -1,3 +1,4 @@
+import Wordmark from "./Wordmark";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -73,6 +74,22 @@ export default function Navbar({ landing = true, onBack }) {
   const [mounted, setMounted] = useState(false);
 
   const menuRef = useRef(null);
+  const menuList = useRef(null);
+  const thumb = useRef(null);
+  useEffect(() => {
+    const el = menuList.current;
+    if (!menuOpen || !el) return;
+    const sync = () => {
+      if (!thumb.current || !el.scrollHeight) return;
+      thumb.current.style.height = el.scrollHeight <= el.clientHeight ? "0px" : (100 * el.clientHeight / el.scrollHeight) + "%";
+      thumb.current.style.top = (100 * el.scrollTop / el.scrollHeight) + "%";
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    el.addEventListener("scroll", sync);
+    return () => { observer.disconnect(); el.removeEventListener("scroll", sync); };
+  }, [menuOpen]);
   const profileRef = useRef(null);
   const searchContainerRef = useRef(null);
 
@@ -143,16 +160,7 @@ export default function Navbar({ landing = true, onBack }) {
       {/* Top Main Navigation Bar */}
       <div className="container mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-4">
         {onBack ? <button onClick={onBack} className="flex w-10 h-10 items-center text-white" aria-label="Back"><ArrowLeft size={24}/></button> : <>
-        <Link href="/" className="flex items-center gap-1 group select-none shrink-0">
-          {/* Fancy Cut Badge for 'ZEE' */}
-          <span className="relative inline-flex items-center justify-center px-3 py-1 font-black text-xl sm:text-2xl tracking-wider text-black bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 rounded-tl-2xl rounded-br-2xl transform -skew-x-6 shadow-md border border-yellow-300/80 group-hover:scale-105 transition-transform font-display uppercase">
-            <span className="transform skew-x-6">ZEE</span>
-          </span>
-          {/* Background-less uppercase text for 'BOX' */}
-          <span className="font-black text-2xl sm:text-3xl tracking-widest text-foreground group-hover:text-yellow-500 transition-colors font-display ml-1 uppercase">
-            BOX
-          </span>
-        </Link>
+        <Wordmark />
 
         {/* Center Section: Desktop Search Input with Filter Button */}
         <div className="hidden md:flex flex-1 max-w-lg relative" ref={searchContainerRef}>
@@ -241,7 +249,7 @@ export default function Navbar({ landing = true, onBack }) {
               onClick={() => setMenuOpen((prev) => !prev)}
               className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-zinc-100 hover:bg-yellow-500 hover:text-black dark:hover:bg-yellow-500 dark:hover:text-black border border-slate-200 dark:border-white/15 transition-all cursor-pointer shadow-sm"
               title="Menu"
-              aria-label="Toggle navigation menu"
+              aria-expanded={menuOpen} aria-label="Toggle navigation menu"
             >
               {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -249,12 +257,14 @@ export default function Navbar({ landing = true, onBack }) {
             {/* Hamburger Menu Floating Dropdown Card */}
             {menuOpen && (
               <div className="absolute top-11 right-0 w-44 sm:w-48 bg-card text-card-foreground rounded-2xl p-1.5 shadow-2xl border border-border z-50 animate-fadeIn backdrop-blur-2xl">
-                <div className="py-0.5 space-y-0.5 zb-menu">
+                <div className="zb-menu-track" aria-hidden="true"><i ref={thumb}/></div>
+                <div ref={menuList} className="py-0.5 space-y-0.5 zb-menu">
                   {MENU_ITEMS.map((item) => {
                     const ItemIcon = item.icon;
                     return (
                       <Link
                         key={item.label}
+                        aria-current={router.asPath.split("#")[0] === item.href ? "page" : undefined}
                         href={item.href}
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2.5 px-2.5 py-1 rounded-lg hover:bg-yellow-500/10 hover:text-yellow-500 text-foreground font-bold text-[11px] transition-colors"

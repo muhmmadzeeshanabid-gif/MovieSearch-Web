@@ -1,3 +1,4 @@
+import Wordmark from "./Wordmark";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { getTrending, getTrendingTV, backdropUrl } from "@/lib/tmdb";
@@ -74,16 +75,7 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
           {/* Left Column: Fancy Zeebox Logo & Links */}
           <div className="space-y-3">
-            <Link href="/" className="flex items-center gap-1 group">
-              {/* Fancy Cut Badge for 'ZEE' */}
-              <span className="relative inline-flex items-center justify-center px-3 py-1 font-black text-2xl tracking-wider text-black bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 rounded-tl-2xl rounded-br-2xl transform -skew-x-6 shadow-md border border-yellow-300/80 group-hover:scale-105 transition-transform font-display uppercase">
-                <span className="transform skew-x-6">ZEE</span>
-              </span>
-              {/* Uppercase text with letter spacing for 'BOX' */}
-              <span className="font-black text-3xl tracking-widest text-white group-hover:text-yellow-400 transition-colors font-display ml-1 uppercase">
-                BOX
-              </span>
-            </Link>
+            <Wordmark />
             <nav className="flex flex-wrap items-center gap-4 text-xs font-bold text-zinc-200 drop-shadow">
               <Link href="/terms" className="hover:text-yellow-400 transition-colors">
                 Terms of Service

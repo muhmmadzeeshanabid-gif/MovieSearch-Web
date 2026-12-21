@@ -131,3 +131,85 @@ main[data-route="/filter"] main>div>div:has(select) button {height:42px}
 .zb-choice svg {flex:none}
 .zb-choice:focus-within {outline:2px solid #3692fb}
 .zb-choice select {position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+
+/* Navigation shared by the catalog, detail and player pages */
+main[data-route] header a.zb-brand[href="/"],footer a.zb-brand[href="/"] {
+ display:flex; align-items:center; width:clamp(111px,11vw,152px); flex:none; color:white;
+}
+.zb-brand svg {width:100%;height:auto;overflow:visible;filter:drop-shadow(0 2px 6px #0004)}
+html[data-theme=light] footer .zb-brand {color:#171719}
+main[data-route] header [data-tools] :is(button,a) { -webkit-tap-highlight-color:transparent }
+main[data-route] header [data-tools] > :is(button,a),
+main[data-route] header [data-tools] > div > button {
+ color:white!important; background:transparent!important; box-shadow:none!important; border-color:transparent!important;
+}
+main[data-route] header [data-tools] > :is(button,a) svg,
+main[data-route] header [data-tools] > div > button svg {color:inherit!important}
+main[data-route] header [data-menu] > button[aria-expanded=true] {outline:1.5px solid #fff;outline-offset:-1px;border-radius:50%}
+main[data-route] header [data-tools] :focus-visible {outline:2px solid #ffb321;outline-offset:-2px}
+main[data-route] header [data-menu] > div {
+ top:calc(100% + 8px);width:192px;background:rgba(14,14,16,.97);border:1px solid #ffffff12;
+ padding:5px;overflow:hidden;max-height:none;border-radius:13px;box-shadow:0 12px 38px #0006;
+}
+main[data-route] header .zb-menu {padding:0;max-height:min(464px,calc(100dvh - 118px));overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#fbc921 transparent}
+main[data-route] header [data-menu]>div .zb-menu a {
+ margin:0;min-height:39px;gap:9px;padding:7px 2px 7px 12px;font:650 13px/1.25 system-ui,sans-serif;white-space:nowrap;letter-spacing:-.45px;background:transparent;color:#eee;
+}
+main[data-route] header [data-menu]>div .zb-menu svg {color:#a1a1ab;stroke-width:1.7}
+main[data-route] header [data-menu]>div .zb-menu a:hover {color:#ffb326;background:#ffffff08}
+main[data-route] header [data-menu]>div .zb-menu a[aria-current] {font-weight:900;font-size:18px;color:#ffa51a}
+main[data-route] header [data-menu]>div .zb-menu a[href="/"][aria-current] {font-size:35px;line-height:1;letter-spacing:-2px;gap:2px}
+
+/* Watch view */
+[data-view=player] {background:#060608;color:#f7f7fa}
+[data-view=player] .zb-backdrop {opacity:.26;mask-image:linear-gradient(black,transparent)}
+.zb-theater {width:min(1120px,94vw, max(880px, (100svh - 180px)*16/9));margin:0 auto 54px}
+.zb-head,.zb-controls,.zb-controls h2,.zb-controls label,.zb-options,.zb-options button,.zb-stats,.zb-tags {display:flex;align-items:center;gap:10px}
+.zb-head,.zb-controls {justify-content:space-between}
+.zb-head {padding:10px 0 16px}
+.zb-head button {padding:8px;background:#151519b0;border:1px solid #ffffff26;border-radius:50%;flex:none}
+[data-view=player] .zb-head h1 {font-size:clamp(17px,1.8vw,23px);font-weight:730;letter-spacing:-.03em;text-align:center}
+.zb-screen {background:#111115;border:1px solid #ffffff20;border-radius:16px;overflow:hidden;box-shadow:0 16px 45px #0006}
+[data-view=player] .zb-screen .aspect-video {border-radius:0}
+.zb-screen>div:last-child {padding:11px 16px}
+.zb-screen>div:last-child button {min-height:28px}
+.zb-screen>div:last-child button:hover,.zb-head button:hover {color:#ffb331}
+.zb-sources {margin:20px 0 26px;padding:18px 20px;border-radius:16px;background:#111114;border:1px solid #ffffff14}
+.zb-controls h2 {font-size:17px;font-weight:700}
+.zb-controls h2 svg,.zb-stats b,.zb-controls label svg {color:#ffb331}
+.zb-controls label {border-radius:9px;padding:6px 10px;background:#1c1c22;color:#eee;font-size:13px;font-weight:600}
+.zb-controls select {background:#1c1c22;cursor:pointer}
+.zb-options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 12px;gap:8px}
+.zb-options select,.zb-options button {text-align:center;justify-content:center;min-height:44px;background:#1a1a1f;border:1px solid #ffffff17;border-radius:10px;font:600 13px/1.2 system-ui;color:#ededf0;padding:6px}
+.zb-options button:hover {border-color:#ffffff60}
+.zb-options select.selected,.zb-options button[aria-pressed=true] {background:#ffb53114;color:#ffbe50;border-color:#fbb334a0}
+.zb-sources p {color:#a1a1ad;font-size:12px;line-height:1.6}
+.zb-about {display:grid;grid-template-columns:138px 1fr;align-items:center;gap:26px;padding:6px 0 18px}
+.zb-about img {width:100%;border-radius:10px;aspect-ratio:2/3;object-fit:cover}
+.zb-about>div {grid-column:-2}
+.zb-about h2 {font-size:clamp(20px,2.2vw,29px);font-weight:720}
+.zb-stats {flex-wrap:wrap;font-size:13px;color:#ccc;margin:7px 0 12px;gap:16px}
+.zb-about p {max-width:82ch;font-size:14px;line-height:1.7;color:#c6c6cf}
+.zb-tags {flex-wrap:wrap;margin-top:16px}
+.zb-tags span {font-size:12px;padding:5px 10px;border:1px solid #ffffff1f;border-radius:20px;color:#dedee2}
+@media(max-width:940px){.zb-options{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+ [data-view=player]>div.relative.flex-1 {padding-top:68px}
+ .zb-screen {border-radius:10px}
+ .zb-head {padding:8px 0 12px}
+ .zb-screen>div:last-child {padding:5px 10px}
+ .zb-screen>div:last-child>div:last-child,.zb-screen>div:last-child>div:last-child>div {width:100%;justify-content:space-around}
+ .zb-options {grid-template-columns:repeat(2,1fr)}
+ .zb-sources {padding:14px;margin:14px 0 20px}
+ .zb-about {grid-template-columns:84px 1fr;gap:14px;align-items:start}
+ .zb-about>div {display:contents}
+ .zb-about img {grid-row:1/3}
+ .zb-about h2 {align-self:end}
+ .zb-stats {gap:8px;margin:0}
+ .zb-about p,.zb-tags {grid-column:1/-1;margin:0}
+}
+.zb-options option {background:#18181b;color:white}
+main[data-route] header .zb-menu {scrollbar-width:none;padding-right:5px}
+.zb-menu::-webkit-scrollbar {display:none}
+.zb-menu-track {position:absolute;right:5px;top:5px;bottom:5px;width:6px;pointer-events:none}
+.zb-menu-track i {position:absolute;inset-inline:0;background:#faca20;border-radius:9px}

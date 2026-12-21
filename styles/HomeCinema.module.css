@@ -70,14 +70,15 @@
 }
 .rows h2 + * { color: #569eff; font-size: clamp(10px,.85vw,15px); }
 .rows section > div:first-child > div:last-child {
-  border: none;
-  border-radius: 30px;
-  background: #8882;
-  padding: 0;
-  overflow: hidden;
+  display:flex; gap:4px; padding:0; background:#111; border-radius:20px; overflow:hidden;
 }
-.rows section > div:first-child > div:last-child button { background: transparent; }
-.rows section > div:first-child > div:last-child button:hover { background: #8885; color: inherit; }
+.rows section > div:first-child > div:last-child button {
+  width:28px; height:28px; padding:0; border:1px solid #ffffff21; border-radius:4px; background:#121213; color:#eee; box-shadow:none;
+}
+.rows section > div:first-child > div:last-child button:first-child {border-radius:20px 4px 4px 20px}
+.rows section > div:first-child > div:last-child button:last-child {border-radius:4px 20px 20px 4px}
+.rows section > div:first-child > div:last-child button:hover {background:#242424;color:white}
+.rows section > div:first-child > div:last-child button svg {width:15px;height:15px;stroke-width:1.7}
 .rows section > div:global(.overflow-x-auto) {
   gap: var(--gap);
   padding: 2px 0;

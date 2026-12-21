@@ -12,8 +12,7 @@ import {
   Star,
   ChevronDown,
   Server,
-  Download,
-  Bell,
+  RotateCw,
   X,
   Settings,
   Menu,
@@ -40,7 +39,7 @@ import Sidebar from "@/components/Sidebar";
 import TitleOverview from "@/components/TitleOverview";
 import Navbar from "@/components/Navbar";
 import MovieCard from "@/components/MovieCard";
-import ServerSelectorModal from "@/components/ServerSelectorModal";
+
 import EpisodesList from "@/components/EpisodesList";
 import CustomNativePlayer from "@/components/CustomNativePlayer";
 import { useAuth } from "@/contexts/AuthContext";
@@ -114,20 +113,15 @@ export default function MovieDetailPage() {
   const [loading, setLoading] = useState(true);
   const [favorite, setFavorite] = useState(false);
   const [notice, setNotice] = useState(null);
-  const [showNoticeBanner, setShowNoticeBanner] = useState(true);
   const { trailerState, openTrailer, closeTrailer } = useTrailerPlayer();
   const { user, openLogin } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   const [activeServer, setActiveServer] = useState("nxsha");
-  const [serverModalOpen, setServerModalOpen] = useState(false);
-  const [useNativePlayer, setUseNativePlayer] = useState(false);
-  const [nativeStreamUrl, setNativeStreamUrl] = useState("");
-  const [iframeLoading, setIframeLoading] = useState(true);
-
+  const [attempt, setAttempt] = useState(0);
+  const [retry, setRetry] = useState(0);
+  const [sourceError, setSourceError] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState("Hindi");
-  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-
   // TV show selectors dropdown state
   const [tvDetails, setTvDetails] = useState(null);
   const [selectedSeason, setSelectedSeason] = useState(1);
@@ -285,7 +279,15 @@ export default function MovieDetailPage() {
     return seasonEpisodes.find((ep) => ep.episode_number === selectedEpisode) || seasonEpisodes[0];
   }, [seasonEpisodes, selectedEpisode]);
 
-  const availableLanguages = activeServer === "nxsha" ? ["Hindi", "English", "Tamil", "Telugu"] : ["Hindi", "English", "Tamil", "Telugu", "Urdu", "Spanish", "French"];
+  const preferred = SERVERS_LIST.find(s => s.id === activeServer);
+  const isNx = activeServer === "nxsha" || Boolean(preferred?.source);
+  const availableLanguages = ["Hindi", "English", "Tamil", "Telugu"];
+  const choices = useMemo(() => [
+    activeServer, ...SERVERS_LIST.filter(s => (s.source || s.id === "nxsha") && s.id !== activeServer).map(s => s.id)
+  ], [activeServer]);
+  const currentSource = choices[attempt] || activeServer;
+  const resetAttempts = () => { setAttempt(0); setSourceError(false); };
+  useEffect(resetAttempts, [movieId, selectedSeason, selectedEpisode, isWatching]);
 
   const watchingTitle = useMemo(() => {
     if (!movie) return "";
@@ -329,7 +331,7 @@ export default function MovieDetailPage() {
     setLoading(true);
     setTvDetails(null);
     setSelectedLanguage("Hindi");
-    setLangDropdownOpen(false);
+
     setCast([]);
     setDirectors("");
     setProducers("");
@@ -416,24 +418,15 @@ export default function MovieDetailPage() {
   }, [movieId, mediaType, router.isReady]);
 
   useEffect(() => {
-    setIframeLoading(true);
-  }, [activeServer, selectedLanguage, selectedSeason, selectedEpisode]);
-
-  useEffect(() => {
     if (!isWatching || !movie?.id || String(movie.id)!==String(movieId)) return;
     const entry={...movie,media_type:mediaType,season:selectedSeason,episode:selectedEpisode};
     addContinueWatching(entry);
     addToWatchHistory(entry);
   }, [isWatching,movie,movieId,mediaType,selectedSeason,selectedEpisode]);
 
-  const activeServerObj = useMemo(() => {
-    const list = SERVERS_LIST || [];
-    return list.find((s) => s.id === activeServer) || list[0] || { id: "hindi", name: "Hindi", country: "in" };
-  }, [activeServer]);
-
   const autoplayUrl = useMemo(() => {
     if (!movie) return "";
-    return getServerEmbedUrl(activeServer, {
+    return getServerEmbedUrl(currentSource, {
       tmdbId: movie.id,
       imdbId: movie.imdb_id,
       mediaType,
@@ -441,24 +434,28 @@ export default function MovieDetailPage() {
       episode: selectedEpisode,
       language: selectedLanguage,
     });
-  }, [movie, activeServer, mediaType, selectedSeason, selectedEpisode, selectedLanguage]);
+  }, [movie, currentSource, mediaType, selectedSeason, selectedEpisode, selectedLanguage]);
 
+  // Only supervise frame startup. Nxsha manages media errors inside its cross-origin player.
   useEffect(() => {
-    if (useNativePlayer && movie?.id) {
-      fetch(`/api/stream?tmdbId=${movie.id}&mediaType=${mediaType}&season=${selectedSeason}&episode=${selectedEpisode}`)
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.success && data.streamUrl) {
-            setNativeStreamUrl(data.streamUrl);
-          } else if (autoplayUrl) {
-            setNativeStreamUrl(autoplayUrl);
-          }
-        })
-        .catch(() => {
-          if (autoplayUrl) setNativeStreamUrl(autoplayUrl);
-        });
-    }
-  }, [useNativePlayer, movie?.id, mediaType, selectedSeason, selectedEpisode, autoplayUrl]);
+    const frame = iframeRef.current;
+    if (!isWatching || !frame || !autoplayUrl || loading) return;
+    let settled = false;
+    const fail = () => {
+      if (settled || frame !== iframeRef.current) return;
+      settled = true;
+      if (isNx && attempt + 1 < choices.length) setAttempt(attempt + 1);
+      else setSourceError(true);
+    };
+    const timer = window.setTimeout(() => {
+      if (frame.dataset.loaded !== "true") fail();
+    }, 25000);
+    frame.addEventListener("error", fail);
+    return () => {
+      clearTimeout(timer);
+      frame.removeEventListener("error", fail);
+    };
+  }, [isWatching, loading, autoplayUrl, attempt, retry, choices, isNx]);
 
   const handleFavorite = () => {
     if (!movie) return;
@@ -649,182 +646,31 @@ export default function MovieDetailPage() {
       */}
       {isWatching ? (
         <div className="relative z-10 flex-1 flex flex-col">
-          {/* Top Minimal Bar */}
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 pt-4 pb-2 flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={handleBackFromWatch}
-              className="p-2 rounded-full bg-black/40 hover:bg-black/60 text-white transition-colors cursor-pointer shadow-md backdrop-blur-md"
-              title="Back to Overview"
-            >
-              <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-            </button>
-
-            <h1 className="text-sm sm:text-base md:text-lg font-extrabold text-white tracking-wide truncate max-w-2xl text-center filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-              Now Watching: {watchingTitle}
-            </h1>
-
-            <div className="w-8 sm:w-10" />
-          </div>
-
-          {/* Mobile Friendly Notice Banner */}
-          {showNoticeBanner && (
-            <div className="w-full max-w-6xl mx-auto px-4 my-2">
-              <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-purple-950 via-indigo-900 to-slate-900 text-white px-4 sm:px-6 py-2.5 rounded-xl shadow-lg border border-purple-500/40 text-xs sm:text-sm font-bold backdrop-blur-md">
-                <div className="flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-yellow-400 animate-bounce shrink-0" />
-                  <span>Tap Play to start. You can switch servers above the video.</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowNoticeBanner(false)}
-                  className="p-1 hover:bg-black/20 rounded-full transition-colors shrink-0 cursor-pointer text-zinc-300 hover:text-white"
-                  title="Close notice"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+          <div className="zb-theater">
+            <div className="zb-head">
+              <button type="button" onClick={handleBackFromWatch} aria-label="Back to overview"><ArrowLeft size={20}/></button>
+              <h1>{watchingTitle}</h1>
+              <button onClick={handleShare} aria-label="Share"><Share2 size={18}/></button>
             </div>
-          )}
-
-          {/* Main Watch Player Container */}
-          <div className="container mx-auto px-2 sm:px-4 py-3 sm:py-4 flex-1 max-w-6xl space-y-4 sm:space-y-6">
-            {/* Video Player & Attached Controls Box */}
-            <div className="w-full rounded-2xl border border-white/15 bg-[#0a0c16] overflow-hidden shadow-2xl backdrop-blur-xl">
-              
-              {/* Dedicated Top Control Header Bar (Title, Server Switcher & Audio Language) */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 bg-[#070913] px-3 sm:px-5 py-2.5 z-30">
-                {/* Left: Watching Title */}
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-sm sm:text-base font-black text-white truncate tracking-wide">
-                    {watchingTitle}
-                  </h2>
-                  <p className="text-[10px] sm:text-xs text-zinc-400 font-semibold uppercase tracking-widest truncate flex items-center gap-1.5 mt-0.5">
-                    <span className="bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded border border-purple-500/30 text-[9px] font-black">{mediaType === "tv" ? "SERIES" : "MOVIE"}</span>
-                    <span>•</span>
-                    <span className="text-yellow-400 font-bold">{movie.genres?.map((g) => g.name).slice(0, 2).join(", ") || "HD STREAM"}</span>
-                  </p>
-                </div>
-
-                {/* Right Actions: Floating Server Selector Modal Button & Audio Language Dropdown */}
-                <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 w-full sm:w-auto pt-1 sm:pt-0 border-t sm:border-t-0 border-white/10">
-                  {/* Select Server Toggle Button */}
-                  <button
-                    type="button"
-                    onClick={() => { setLangDropdownOpen(false); setServerModalOpen(prev => !prev); }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-purple-400/60 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-md hover:brightness-110 cursor-pointer"
-                  >
-                    <Server className="h-3.5 w-3.5 text-yellow-400 shrink-0" />
-                    <span className="truncate max-w-[120px] sm:max-w-none">{activeServerObj?.name || "Select Server"}</span>
-                    <ChevronDown className={`h-3 w-3 transition-transform ${serverModalOpen ? "rotate-180" : ""}`} />
-                  </button>
-
-                  {(activeServer === "nxsha" || activeServer === "videasy") ? (
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => { setServerModalOpen(false); setLangDropdownOpen(!langDropdownOpen); }}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-extrabold shadow-md transition-all cursor-pointer ${
-                        langDropdownOpen
-                          ? "bg-yellow-500 text-black border-yellow-400"
-                          : "bg-black/70 text-yellow-400 border-yellow-500/40 hover:bg-yellow-500 hover:text-black"
-                      }`}
-                      title="Select Audio Language"
-                    >
-                      <Globe className="w-3.5 h-3.5 shrink-0 text-yellow-500" />
-                      <span className="truncate max-w-[90px] sm:max-w-none">{selectedLanguage}</span>
-                      <ChevronDown className={`w-3 h-3 shrink-0 transition-transform ${langDropdownOpen ? "rotate-180" : ""}`} />
-                    </button>
-
-                    {/* Language Selection Modal Card */}
-                    {langDropdownOpen && (
-                      <div className="absolute right-0 top-full mt-1.5 w-48 sm:w-52 bg-[#0c0e18] text-white border border-yellow-500/60 rounded-xl shadow-2xl overflow-hidden backdrop-blur-xl z-50 animate-fadeIn text-xs">
-                        <div className="px-3 py-2 border-b border-white/10 text-[10px] uppercase font-black text-yellow-400 tracking-wider flex items-center justify-between bg-white/5">
-                          <span>Audio preference</span>
-                          <span className="text-[9px] text-zinc-400 font-mono">If offered</span>
-                        </div>
-                        <div className="py-1 max-h-48 overflow-y-auto no-scrollbar">
-                          {availableLanguages.map((lang) => (
-                            <button
-                              key={lang}
-                              type="button"
-                              onClick={() => {
-                                setSelectedLanguage(lang);
-                                setLangDropdownOpen(false);
-                              }}
-                              className={`w-full flex items-center justify-between px-3 py-2 hover:bg-yellow-500/20 hover:text-yellow-400 text-left transition-colors font-bold ${
-                                selectedLanguage === lang ? "text-yellow-400 bg-yellow-500/10 font-black" : "text-zinc-200"
-                              }`}
-                            >
-                              <span className="truncate pr-2">{lang}</span>
-                              {selectedLanguage === lang && <Check className="w-3.5 h-3.5 text-yellow-400 shrink-0" />}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  ) : <span className="text-xs text-zinc-300">Audio in player</span>}
-                </div>
-              </div>
-              {activeServer === "nxsha" && (
-                <p className="px-3 py-2 text-xs text-zinc-300 sm:px-5">
-                  Check Audio → हिन्दी in the player. Dubs vary by title. If the video stalls, switch servers above.
-                </p>
-              )}
-              {activeServer === "stellar" && (
-                <p className="px-3 py-2 text-xs text-zinc-300 sm:px-5">
-                  Choose a Multi-audio source in the player for Hindi or English when available. If playback fails, switch servers above.
-                </p>
-              )}
-
+            <div className="zb-screen">
               {/* Video Player Container */}
               <div
                 ref={playerContainerRef}
                 className="relative aspect-video w-full overflow-hidden bg-black group"
                 onWheel={(e) => window.scrollBy({ top: e.deltaY })}
               >
-                {/* Floating Server Selector Modal Card Overlay (NO Dark Backdrop Overlay) */}
-                {serverModalOpen && (
-                  <div className="absolute inset-x-0 top-1 mx-auto max-h-[96%] overflow-y-auto z-50 pointer-events-auto w-[96%] max-w-2xl">
-                    <div className="relative bg-[#0c0e18]/95 border border-purple-500/60 rounded-2xl p-2.5 sm:p-3.5 shadow-2xl backdrop-blur-2xl">
-                      <div className="flex items-center justify-between mb-2 px-1 gap-4">
-                        <span className="text-xs font-black text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
-                          <Server className="w-3.5 h-3.5 text-purple-400" /> Select Streaming Server
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setServerModalOpen(false)}
-                          className="px-2.5 py-1 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs transition-colors flex items-center gap-1 shadow-md cursor-pointer"
-                        >
-                          <X className="w-3 h-3" /> Close
-                        </button>
-                      </div>
-                      <ServerSelectorModal
-                        open={serverModalOpen}
-                        activeServer={activeServer}
-                        onSelectServer={(srvId) => {
-                          if (srvId === "nxsha" && !["Hindi", "English", "Tamil", "Telugu"].includes(selectedLanguage)) setSelectedLanguage("Hindi");
-                          setActiveServer(srvId);
-                          setServerModalOpen(false);
-                        }}
-                        onClose={() => setServerModalOpen(false)}
-                      />
-                    </div>
-                  </div>
-                )}
-
                 {/* Embedded Stream Player */}
                 <iframe
                   ref={iframeRef}
-                  key={`player-${activeServer}-${selectedLanguage}-${selectedSeason}-${selectedEpisode}`}
+                  onLoad={event => { event.currentTarget.dataset.loaded = "true"; }}
+                  key={autoplayUrl + "#" + retry}
                   src={autoplayUrl}
                   title={`Play ${movie.title}`}
                   className="absolute inset-0 h-full w-full border-0 z-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                   allowFullScreen
-                  sandbox={activeServer === "nxsha" ? "allow-scripts allow-same-origin allow-presentation" : undefined}
-                  referrerPolicy={["stellar", "nxsha"].includes(activeServer) ? "strict-origin-when-cross-origin" : "no-referrer"}
+                  sandbox="allow-scripts allow-same-origin allow-presentation"
+                  referrerPolicy={isNx || activeServer === "stellar" ? "strict-origin-when-cross-origin" : "no-referrer"}
                 />
               </div>
 
@@ -911,21 +757,37 @@ export default function MovieDetailPage() {
                       <span className="hidden sm:inline">{favorite ? "In Watchlist" : "Watchlist"}</span>
                     </button>
 
-                    {!["stellar", "nxsha"].includes(activeServer) && <a
-                      href={autoplayUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-white/10 text-zinc-300 hover:text-yellow-400 transition-colors"
-                      title="Open External Player Link"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span className="hidden sm:inline">Stream Link</span>
-                    </a>}
+                    <button type="button" title="Reload video" onClick={()=>{setSourceError(false);setRetry(n=>n+1)}}><RotateCw size={16}/></button>
                   </div>
                 </div>
               </div>
             </div>
 
+            <section className="zb-sources" aria-label="Streaming servers">
+              <div className="zb-controls">
+                <h2><Server size={17}/> Servers</h2>
+                {(isNx || activeServer==="videasy") && <label><Volume2 size={16}/>
+                  <select aria-label="Preferred audio" value={selectedLanguage} onChange={e=>{resetAttempts();setSelectedLanguage(e.target.value)}}>
+                    {availableLanguages.map(lang=><option key={lang}>{lang}</option>)}
+                  </select>
+                </label>}
+              </div>
+              <div className="zb-options">
+                {SERVERS_LIST.filter(s=>s.id==="nxsha" || s.source).map(s=><button type="button" key={s.id} aria-pressed={s.id===currentSource}
+                  onClick={()=>{resetAttempts();setActiveServer(s.id);setRetry(n=>n+1)}}>
+                  {s.id===currentSource ? <Check size={15}/> : <Play size={12}/>}
+                  {s.id==="nxsha" ? "Nxsha Auto" : s.name}
+                </button>)}
+                <select aria-label="Other servers" className={isNx ? "" : "selected"} value={isNx ? "" : activeServer}
+                  onChange={e=>{resetAttempts();setActiveServer(e.target.value)}}>
+                  <option value="" disabled>More servers</option>
+                  {SERVERS_LIST.filter(s=>s.id!=="nxsha" && !s.source).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </div>
+              <p role="status">{sourceError ? "Player unavailable. Choose another server or reload." :
+                isNx ? (attempt ? "Trying another source. " : "") + "Automatic fallback on Nxsha. Check Audio in the player for available tracks." :
+                "Audio tracks depend on this server and title."}</p>
+            </section>
             {/* TV Show Episodes List Section */}
             {mediaType === "tv" && (
               <EpisodesList
@@ -943,47 +805,20 @@ export default function MovieDetailPage() {
               />
             )}
 
-            {/* Movie / Show Details Card at Bottom */}
-            <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white/95 dark:bg-[#0c0e18]/90 p-6 flex flex-col md:flex-row gap-6 shadow-xl backdrop-blur-md">
-              <img
-                src={posterUrl(movie.poster_path, "w342")}
-                alt={movie.title}
-                className="w-36 md:w-44 rounded-xl object-cover shadow-2xl border border-zinc-200 dark:border-white/10 self-start shrink-0"
-              />
-              <div className="space-y-3 flex-1 min-w-0">
-                <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white">
-                  {movie.title} ({year})
-                </h2>
-                <p className="text-xs text-slate-600 dark:text-zinc-400 font-medium leading-relaxed">
-                  {movie.overview}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-700 dark:text-zinc-300 font-semibold pt-1">
-                  <span>{movie.release_date}</span>
-                  <span>•</span>
-                  <span>{movie.production_countries?.[0]?.name || "United States"}</span>
-                  <span>•</span>
-                  {movie.runtime && (
-                    <>
-                      <span>{movie.runtime} Min</span>
-                      <span>•</span>
-                    </>
-                  )}
-                  <span className="text-purple-500 dark:text-purple-400 font-bold">★ {movie.vote_average?.toFixed(1) || "8.5"}</span>
+            <section className="zb-about">
+              {movie.poster_path && <img src={posterUrl(movie.poster_path,"w342")} alt="" />}
+              <div>
+                <h2>{movie.title}</h2>
+                <div className="zb-stats">
+                  {movie.vote_average>0 && <b>★ {movie.vote_average.toFixed(1)}</b>}
+                  <span>{year}</span>
+                  {movie.runtime>0 && <span>{movie.runtime} min</span>}
+                  <span>{movie.production_countries?.[0]?.name}</span>
                 </div>
-
-                <div className="flex flex-wrap gap-2 pt-2">
-                  {movie.genres?.map((g) => (
-                    <span
-                      key={g.id}
-                      className="rounded-lg bg-zinc-100 dark:bg-white/10 px-3 py-1 text-xs text-slate-800 dark:text-zinc-200 font-bold border border-zinc-200/80 dark:border-white/10"
-                    >
-                      {g.name}
-                    </span>
-                  ))}
-                </div>
+                <p>{movie.overview}</p>
+                <div className="zb-tags">{movie.genres?.map(g=><span key={g.id}>{g.name}</span>)}</div>
               </div>
-            </div>
+            </section>
           </div>
         </div>
       ) : (

@@ -138,7 +138,8 @@ main:has(.home)+footer p {font-size:13px;color:#bbb;font-weight:400}
  .home [data-tools]>button svg,.home [data-tools]>div>button svg{width:21px;height:21px}
  .description p{font-size:16px;line-height:24px}.description h1{max-width:94%}
  .rows{--tile:28%;--gap:7px;padding-block:118px 55px}
- .rows>section:first-child>div:last-child>div{width:19%;padding:3%}
+ .rows>section:first-child>div:last-child{scroll-snap-type:x proximity}
+ .rows>section:first-child>div:last-child>a{width:clamp(60px,20%,88px);padding:clamp(8px,2.6%,11px);scroll-snap-align:start}
  .rows h2{font-size:18px;line-height:24px}
  .rows h2+*{white-space:nowrap}
  .thumb strong{font-size:16px}

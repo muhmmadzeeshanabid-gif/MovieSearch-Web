@@ -13,6 +13,7 @@ import {
   ChevronDown,
   Server,
   RotateCw,
+  SkipForward,
   X,
   Settings,
   Menu,
@@ -118,6 +119,22 @@ export default function MovieDetailPage() {
   const { theme, toggleTheme } = useTheme();
 
   const [activeServer, setActiveServer] = useState("nxsha");
+  const [serversOpen, setServersOpen] = useState(false);
+  const serverTrigger = useRef(null);
+  const serverPanel = useRef(null);
+  function closeServers() {
+    setServersOpen(false);
+    serverTrigger.current?.focus({preventScroll:true});
+  }
+  useEffect(() => {
+    if (!serversOpen) return;
+    serverPanel.current?.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    const outside = e => {
+      if (!serverPanel.current?.contains(e.target) && !serverTrigger.current?.contains(e.target)) setServersOpen(false);
+    };
+    document.addEventListener("pointerdown",outside);
+    return () => document.removeEventListener("pointerdown",outside);
+  },[serversOpen]);
   const [attempt, setAttempt] = useState(0);
   const [retry, setRetry] = useState(0);
   const [sourceError, setSourceError] = useState(false);
@@ -198,7 +215,12 @@ export default function MovieDetailPage() {
   // Keyboard Shortcuts Listener ('Space', 'k', 'f', 'Escape', 'ArrowRight', 'ArrowLeft', 'l', 'j', 'n', 'p', '?')
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if (serversOpen) {
+        if (e.key === "Escape") closeServers();
+        return;
+      }
       const activeElement = document.activeElement;
+      if (activeElement?.matches("select,button,a") && e.key === " ") return;
       if (activeElement && (activeElement.tagName === "INPUT" || activeElement.tagName === "TEXTAREA")) {
         return;
       }
@@ -261,7 +283,7 @@ export default function MovieDetailPage() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mediaType]);
+  }, [mediaType, serversOpen]);
 
   // Fetch season episodes for episode title resolution
   useEffect(() => {
@@ -279,15 +301,23 @@ export default function MovieDetailPage() {
     return seasonEpisodes.find((ep) => ep.episode_number === selectedEpisode) || seasonEpisodes[0];
   }, [seasonEpisodes, selectedEpisode]);
 
-  const preferred = SERVERS_LIST.find(s => s.id === activeServer);
-  const isNx = activeServer === "nxsha" || Boolean(preferred?.source);
-  const availableLanguages = ["Hindi", "English", "Tamil", "Telugu"];
   const choices = useMemo(() => [
-    activeServer, ...SERVERS_LIST.filter(s => (s.source || s.id === "nxsha") && s.id !== activeServer).map(s => s.id)
+    activeServer, ...SERVERS_LIST.filter(s => s.id !== activeServer).map(s => s.id)
   ], [activeServer]);
   const currentSource = choices[attempt] || activeServer;
+  const currentServer = SERVERS_LIST.find(s => s.id === currentSource);
+  const isNx = currentSource === "nxsha" || Boolean(currentServer?.source);
   const resetAttempts = () => { setAttempt(0); setSourceError(false); };
-  useEffect(resetAttempts, [movieId, selectedSeason, selectedEpisode, isWatching]);
+  function chooseSource(id) {
+    resetAttempts();
+    setActiveServer(id);
+    setRetry(n => n + 1);
+    closeServers();
+  }
+  useEffect(() => {
+    resetAttempts();
+    setServersOpen(false);
+  }, [movieId, selectedSeason, selectedEpisode, isWatching]);
 
   const watchingTitle = useMemo(() => {
     if (!movie) return "";
@@ -436,7 +466,7 @@ export default function MovieDetailPage() {
     });
   }, [movie, currentSource, mediaType, selectedSeason, selectedEpisode, selectedLanguage]);
 
-  // Only supervise frame startup. Nxsha manages media errors inside its cross-origin player.
+  // Sandbox blocks new windows. Only trust reports from the active player and its exact origin.
   useEffect(() => {
     const frame = iframeRef.current;
     if (!isWatching || !frame || !autoplayUrl || loading) return;
@@ -444,15 +474,30 @@ export default function MovieDetailPage() {
     const fail = () => {
       if (settled || frame !== iframeRef.current) return;
       settled = true;
-      if (isNx && attempt + 1 < choices.length) setAttempt(attempt + 1);
+      if (attempt + 1 < choices.length) setAttempt(attempt + 1);
       else setSourceError(true);
     };
+    const origin = new URL(autoplayUrl).origin;
+    const onReport = event => {
+      if (event.origin !== origin || event.source !== frame.contentWindow) return;
+      let payload = event.data;
+      if (typeof payload === "string") {
+        try { payload = JSON.parse(payload); } catch { return; }
+      }
+      const signal = payload?.type === "PLAYER_EVENT" ? payload.data?.event : payload?.type;
+      if (payload?.fatal === false || payload?.data?.fatal === false) return;
+      if (typeof signal === "string" && /^(?:player_error|media_error|playback_error|error|popup|popup_open|ad_popup|ad_start)$/i.test(signal)) fail();
+    };
+    window.addEventListener("message", onReport);
+    window.addEventListener("zeebox:ad-blocked", fail);
     const timer = window.setTimeout(() => {
       if (frame.dataset.loaded !== "true") fail();
     }, 25000);
     frame.addEventListener("error", fail);
     return () => {
       clearTimeout(timer);
+      window.removeEventListener("message", onReport);
+      window.removeEventListener("zeebox:ad-blocked", fail);
       frame.removeEventListener("error", fail);
     };
   }, [isWatching, loading, autoplayUrl, attempt, retry, choices, isNx]);
@@ -650,7 +695,16 @@ export default function MovieDetailPage() {
             <div className="zb-head">
               <button type="button" onClick={handleBackFromWatch} aria-label="Back to overview"><ArrowLeft size={20}/></button>
               <h1>{watchingTitle}</h1>
-              <button onClick={handleShare} aria-label="Share"><Share2 size={18}/></button>
+              <button className="zb-watch-save" type="button" onClick={handleFavorite} aria-pressed={favorite}
+                aria-label={favorite ? "Remove from Watchlist" : "Add to Watchlist"}>
+                <Bookmark size={16} fill={favorite ? "currentColor" : "none"}/>
+                <span>{favorite ? "In Watchlist" : "Add to Watchlist"}</span>
+              </button>
+              <button className="zb-trigger" type="button" ref={serverTrigger}
+                aria-expanded={serversOpen} aria-controls="zb-server-panel"
+                onClick={()=>setServersOpen(open=>!open)}>
+                <Server size={18}/> Servers
+              </button>
             </div>
             <div className="zb-screen">
               {/* Video Player Container */}
@@ -659,9 +713,43 @@ export default function MovieDetailPage() {
                 className="relative aspect-video w-full overflow-hidden bg-black group"
                 onWheel={(e) => window.scrollBy({ top: e.deltaY })}
               >
+                {serversOpen && (
+                  <div className="zb-shade">
+                    <section id="zb-server-panel" aria-label="Streaming servers" ref={serverPanel}>
+                      <div className="zb-picker">
+                        <button type="button" className="zb-next-source"
+                          onClick={()=>chooseSource(choices[(attempt+1)%choices.length])}>
+                          <SkipForward size={17}/> Next server
+                        </button>
+                        {SERVERS_LIST.map(s=>(
+                          <button type="button" key={s.id} aria-pressed={s.id===currentSource}
+                            onClick={()=>chooseSource(s.id)}>
+                            {s.country ? <img src={`https://flagcdn.com/w40/${s.country}.png`} alt="" width="23" height="16"/> : <Globe size={17}/>}
+                            {s.id==="nxsha" ? "Nxsha Auto" : s.name}
+                            {s.id===currentSource && <Check className="zb-check" size={16}/>}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="zb-panel-foot">
+                        {(isNx || currentSource==="videasy") && <label><Volume2 size={16}/> Audio
+                          <select aria-label="Preferred audio" value={selectedLanguage} onChange={e=>{
+                            setSelectedLanguage(e.target.value);chooseSource(currentSource);
+                          }}>
+                            {["Hindi","English","Tamil","Telugu"].map(lang=><option key={lang}>{lang}</option>)}
+                          </select>
+                        </label>}
+                        <button type="button" aria-label="Close servers" onClick={closeServers}>Close <X size={15}/></button>
+                      </div>
+                    </section>
+                  </div>
+                )}
+                <div role="status" className="zb-fallback" key={autoplayUrl+retry} data-error={sourceError}>
+                  {sourceError ? "No server responded. Choose a server to retry." : attempt ? "Switching to " + currentServer.name : ""}
+                </div>
                 {/* Embedded Stream Player */}
                 <iframe
                   ref={iframeRef}
+                  tabIndex={serversOpen ? -1 : 0}
                   onLoad={event => { event.currentTarget.dataset.loaded = "true"; }}
                   key={autoplayUrl + "#" + retry}
                   src={autoplayUrl}
@@ -670,7 +758,7 @@ export default function MovieDetailPage() {
                   allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                   allowFullScreen
                   sandbox="allow-scripts allow-same-origin allow-presentation"
-                  referrerPolicy={isNx || activeServer === "stellar" ? "strict-origin-when-cross-origin" : "no-referrer"}
+                  referrerPolicy={isNx || currentSource === "stellar" ? "strict-origin-when-cross-origin" : "no-referrer"}
                 />
               </div>
 
@@ -744,50 +832,15 @@ export default function MovieDetailPage() {
                       <span className="hidden md:inline">Shortcuts</span>
                     </button>
 
-                    {/* Add to Watchlist */}
-                    <button
-                      type="button"
-                      onClick={handleFavorite}
-                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-white/10 transition-colors cursor-pointer ${
-                        favorite ? "text-yellow-400 font-extrabold" : "text-zinc-300 hover:text-white"
-                      }`}
-                      title="Watchlist"
-                    >
-                      <Bookmark className={`w-4 h-4 ${favorite ? "fill-yellow-400 text-yellow-400" : ""}`} />
-                      <span className="hidden sm:inline">{favorite ? "In Watchlist" : "Watchlist"}</span>
-                    </button>
-
+                    <button type="button" title="Share" onClick={handleShare}><Share2 size={16}/></button>
+                    <button type="button" title="Next server" aria-label="Next server"
+                      onClick={()=>chooseSource(choices[(attempt+1)%choices.length])}><SkipForward size={16}/></button>
                     <button type="button" title="Reload video" onClick={()=>{setSourceError(false);setRetry(n=>n+1)}}><RotateCw size={16}/></button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <section className="zb-sources" aria-label="Streaming servers">
-              <div className="zb-controls">
-                <h2><Server size={17}/> Servers</h2>
-                {(isNx || activeServer==="videasy") && <label><Volume2 size={16}/>
-                  <select aria-label="Preferred audio" value={selectedLanguage} onChange={e=>{resetAttempts();setSelectedLanguage(e.target.value)}}>
-                    {availableLanguages.map(lang=><option key={lang}>{lang}</option>)}
-                  </select>
-                </label>}
-              </div>
-              <div className="zb-options">
-                {SERVERS_LIST.filter(s=>s.id==="nxsha" || s.source).map(s=><button type="button" key={s.id} aria-pressed={s.id===currentSource}
-                  onClick={()=>{resetAttempts();setActiveServer(s.id);setRetry(n=>n+1)}}>
-                  {s.id===currentSource ? <Check size={15}/> : <Play size={12}/>}
-                  {s.id==="nxsha" ? "Nxsha Auto" : s.name}
-                </button>)}
-                <select aria-label="Other servers" className={isNx ? "" : "selected"} value={isNx ? "" : activeServer}
-                  onChange={e=>{resetAttempts();setActiveServer(e.target.value)}}>
-                  <option value="" disabled>More servers</option>
-                  {SERVERS_LIST.filter(s=>s.id!=="nxsha" && !s.source).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
-                </select>
-              </div>
-              <p role="status">{sourceError ? "Player unavailable. Choose another server or reload." :
-                isNx ? (attempt ? "Trying another source. " : "") + "Automatic fallback on Nxsha. Check Audio in the player for available tracks." :
-                "Audio tracks depend on this server and title."}</p>
-            </section>
             {/* TV Show Episodes List Section */}
             {mediaType === "tv" && (
               <EpisodesList

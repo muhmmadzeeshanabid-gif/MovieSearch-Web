@@ -164,8 +164,8 @@ main[data-route] header [data-menu]>div .zb-menu a[href="/"][aria-current] {font
 [data-view=player] {background:#060608;color:#f7f7fa}
 [data-view=player] .zb-backdrop {opacity:.26;mask-image:linear-gradient(black,transparent)}
 .zb-theater {width:min(1120px,94vw, max(880px, (100svh - 180px)*16/9));margin:0 auto 54px}
-.zb-head,.zb-controls,.zb-controls h2,.zb-controls label,.zb-options,.zb-options button,.zb-stats,.zb-tags {display:flex;align-items:center;gap:10px}
-.zb-head,.zb-controls {justify-content:space-between}
+.zb-head,.zb-stats,.zb-tags {display:flex;align-items:center;gap:10px}
+.zb-head {justify-content:space-between}
 .zb-head {padding:10px 0 16px}
 .zb-head button {padding:8px;background:#151519b0;border:1px solid #ffffff26;border-radius:50%;flex:none}
 [data-view=player] .zb-head h1 {font-size:clamp(17px,1.8vw,23px);font-weight:730;letter-spacing:-.03em;text-align:center}
@@ -174,16 +174,7 @@ main[data-route] header [data-menu]>div .zb-menu a[href="/"][aria-current] {font
 .zb-screen>div:last-child {padding:11px 16px}
 .zb-screen>div:last-child button {min-height:28px}
 .zb-screen>div:last-child button:hover,.zb-head button:hover {color:#ffb331}
-.zb-sources {margin:20px 0 26px;padding:18px 20px;border-radius:16px;background:#111114;border:1px solid #ffffff14}
-.zb-controls h2 {font-size:17px;font-weight:700}
-.zb-controls h2 svg,.zb-stats b,.zb-controls label svg {color:#ffb331}
-.zb-controls label {border-radius:9px;padding:6px 10px;background:#1c1c22;color:#eee;font-size:13px;font-weight:600}
-.zb-controls select {background:#1c1c22;cursor:pointer}
-.zb-options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 12px;gap:8px}
-.zb-options select,.zb-options button {text-align:center;justify-content:center;min-height:44px;background:#1a1a1f;border:1px solid #ffffff17;border-radius:10px;font:600 13px/1.2 system-ui;color:#ededf0;padding:6px}
-.zb-options button:hover {border-color:#ffffff60}
-.zb-options select.selected,.zb-options button[aria-pressed=true] {background:#ffb53114;color:#ffbe50;border-color:#fbb334a0}
-.zb-sources p {color:#a1a1ad;font-size:12px;line-height:1.6}
+.zb-stats b {color:#ffb331}
 .zb-about {display:grid;grid-template-columns:138px 1fr;align-items:center;gap:26px;padding:6px 0 18px}
 .zb-about img {width:100%;border-radius:10px;aspect-ratio:2/3;object-fit:cover}
 .zb-about>div {grid-column:-2}
@@ -192,15 +183,12 @@ main[data-route] header [data-menu]>div .zb-menu a[href="/"][aria-current] {font
 .zb-about p {max-width:82ch;font-size:14px;line-height:1.7;color:#c6c6cf}
 .zb-tags {flex-wrap:wrap;margin-top:16px}
 .zb-tags span {font-size:12px;padding:5px 10px;border:1px solid #ffffff1f;border-radius:20px;color:#dedee2}
-@media(max-width:940px){.zb-options{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){
  [data-view=player]>div.relative.flex-1 {padding-top:68px}
  .zb-screen {border-radius:10px}
  .zb-head {padding:8px 0 12px}
  .zb-screen>div:last-child {padding:5px 10px}
  .zb-screen>div:last-child>div:last-child,.zb-screen>div:last-child>div:last-child>div {width:100%;justify-content:space-around}
- .zb-options {grid-template-columns:repeat(2,1fr)}
- .zb-sources {padding:14px;margin:14px 0 20px}
  .zb-about {grid-template-columns:84px 1fr;gap:14px;align-items:start}
  .zb-about>div {display:contents}
  .zb-about img {grid-row:1/3}
@@ -208,8 +196,43 @@ main[data-route] header [data-menu]>div .zb-menu a[href="/"][aria-current] {font
  .zb-stats {gap:8px;margin:0}
  .zb-about p,.zb-tags {grid-column:1/-1;margin:0}
 }
-.zb-options option {background:#18181b;color:white}
 main[data-route] header .zb-menu {scrollbar-width:none;padding-right:5px}
 .zb-menu::-webkit-scrollbar {display:none}
 .zb-menu-track {position:absolute;right:5px;top:5px;bottom:5px;width:6px;pointer-events:none}
 .zb-menu-track i {position:absolute;inset-inline:0;background:#faca20;border-radius:9px}
+
+/* Server picker stays inside the video, including in fullscreen. */
+.zb-theater .zb-head {justify-content:flex-start;gap:12px}
+[data-view=player] .zb-head h1 {flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:clamp(14px,1.45vw,19px)}
+.zb-head .zb-watch-save,.zb-head .zb-trigger {display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;min-height:40px;border:0;border-radius:24px}
+.zb-head .zb-watch-save {background:transparent}
+.zb-head .zb-trigger,.zb-head .zb-trigger:hover {padding:9px 15px;background:white;color:#101010}
+.zb-head .zb-trigger:focus-visible {outline:2px solid #ffba33;outline-offset:3px}
+.zb-screen {margin-bottom:22px}
+.zb-shade {position:absolute;inset:0;background:#0009;z-index:6;display:flex;justify-content:center;align-items:start;padding:12px}
+#zb-server-panel {width:min(100%,680px);max-height:100%;overflow:auto;overscroll-behavior:contain;background:#030303;border:1px solid #ffffff21;border-radius:16px;padding:22px;color:white;scrollbar-width:thin;scrollbar-color:#666674 transparent}
+.zb-picker {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.zb-picker button {position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:6px 2px;min-height:66px;border-radius:11px;border:1px solid #ffffff21;background:#0e0e0e;color:#fafafa;font:650 12px/1.1 system-ui}
+.zb-picker button:hover {border-color:#9494a2}
+.zb-picker img {border-radius:2px;height:16px;object-fit:cover}
+.zb-picker .zb-next-source {background:#05070a;border:1px dashed #485065;color:#c2d1e6}
+.zb-picker button[aria-pressed=true] {background:linear-gradient(110deg,#3759cf,#9434ce);border-color:#927cf3;box-shadow:0 0 0 2px #5680fa40}
+.zb-check {position:absolute;top:7px;left:calc(50% + 4px);border-radius:50%;background:#25b268;padding:2px}
+.zb-panel-foot,.zb-panel-foot label,.zb-panel-foot button {display:flex;align-items:center;gap:8px;font-size:13px}
+.zb-panel-foot {margin-top:14px}
+.zb-panel-foot select,.zb-panel-foot button {background:#17171b;color:white;border-radius:9px;padding:8px 10px;cursor:pointer}
+.zb-panel-foot button {margin-left:auto}
+.zb-fallback:not(:empty) {pointer-events:none;position:absolute;z-index:4;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;color:white;background:#141416ee;padding:8px 14px;border-radius:10px;font-size:13px}
+.zb-fallback[data-error=false]:not(:empty) {animation:zbDismiss .25s 3s both}
+@keyframes zbDismiss {to{opacity:0;visibility:hidden}}
+@media(max-width:700px){
+ .zb-head .zb-watch-save span {display:none}
+ .zb-theater .zb-head {gap:5px}
+ .zb-head .zb-trigger {padding-inline:11px;font-size:12px}
+ .zb-shade {padding:4px}
+ #zb-server-panel {padding:9px;border-radius:12px}
+ .zb-picker {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .zb-picker button {min-height:55px;font-size:11px;gap:5px}
+ .zb-panel-foot {margin-top:6px}
+ .zb-panel-foot select,.zb-panel-foot button {padding:6px}
+}
